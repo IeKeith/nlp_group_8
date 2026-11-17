@@ -1,0 +1,21 @@
+{
+  "run_id": "reference-PS-tf100-s1234-cv-fold4-length_problem_solution-f0ecdeacee3d-20261116-170234",
+  "method": "reference",
+  "input": "problem_solution",
+  "condition": "ref:length_problem_solution",
+  "model_id": null,
+  "model_revision": null,
+  "config_hash": "f0ecdeacee3d",
+  "seed": 1234,
+  "train_fraction": 1.0,
+  "role": "cv",
+  "fold": 4,
+  "split_file": "data/splits/split_v1.parquet",
+  "split_version": "v1",
+  "split_sha256": "0627f324a5c042a92f122b1db3c8010a0130a8d7ed62e0688483bf47f3008348",
+  "created": "2026-11-16T17:02:34",
+  "status": "complete",
+  "reference": "length_problem_solution",
+  "finished": "2026-11-16T17:02:34",
+  "n_predictions": 711
+}

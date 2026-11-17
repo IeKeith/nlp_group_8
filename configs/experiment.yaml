@@ -1,0 +1,176 @@
+# Single source of truth for every notebook.
+# `shared` applies to all estimators; `methods.<name>` overrides it per estimator.
+# Notebooks call load_config(method=..., overrides={...}); the RESOLVED config is
+# saved as runs/<run_id>/config.yaml, and its hash goes into the run id.
+
+shared:
+  model:
+    # The ONE backbone for every estimator. Hardware budget: one 24 GB MIG slice of an RTX PRO 6000 Blackwell.
+    # Why not Qwen3.8-27B: the only Qwen3.8 sizes are 27B and 2.4T-A95B. 27B needs ~54 GB in bf16
+    # and 16-19 GB just to RUN in 4-bit, so LoRA training does not reliably fit in 24 GB. Qwen3.5-9B is the
+    # largest official Qwen model that fits all four methods comfortably (same hybrid Gated-DeltaNet
+    # architecture and tokenizer as Qwen3.8; post-trained/instruct weights, so prompting works).
+    id: Qwen/Qwen3.5-9B
+    revision: null                # pin a commit hash before the first reported run; null = record what was resolved
+    n_layers: 32                  # asserted at load time (text backbone); hidden states = n_layers + 1
+    hidden_size: 4096
+    dtype: bfloat16               # compute dtype
+    # Quantisation must be the SAME for every estimator, otherwise "method" is confounded with
+    # "numerical precision". 9B in bf16 is ~18 GB of weights (no room to train in 20 GB), so ALL
+    # methods use 4-bit NF4 (QLoRA for the two trained methods). Embeddings and lm_head stay bf16.
+    quantization: 4bit            # 4bit (nf4 + double quant, bf16 compute) | none (needs >= 40 GB to train)
+    attn_implementation: sdpa     # used by the full-attention layers (1 in 4); same for all methods
+    enable_thinking: false        # Qwen3.5 thinks by default; the chat template flag turns it off
+
+  input: problem                  # problem | problem_solution  (the 2 input conditions)
+  include_contest_in_input: false # contest name alone gives rho ~0.96 overall; keep text-only
+  train_fraction: 1.0             # 0.10 | 0.25 | 0.50 | 1.0 (nested, problem-only label-efficiency study)
+  seed: 1234                      # change per repeat; every run records it
+  split_file: data/splits/split_v1.parquet
+  split_version: v1
+  max_length: 1024                # tokens for the INPUT; truncation is counted and logged per problem. 1024 fits LoRA training on the 24 GB MIG slice (finetune peak 17.3 GiB at 1017 tokens; 1529 tokens = 23.1 GiB, too big). ~2-3% of problem+solution inputs are truncated.
+  inference_batch_size: 8         # fixed across methods so seconds/problem is comparable
+  hardware:
+    gpu_hour_usd: 2.50            # assumed price for $ conversion only; GPU-hours are the primary unit
+  output_root: runs
+  run_role: final                 # final | hp_search | cv | smoke  (all roles' GPU time is counted)
+
+  prompt:
+    system: >-
+      You are an experienced mathematics competition coach. You judge how hard competition
+      problems are for the students who sit them.
+    problem_only: |-
+      Problem:
+      {problem}
+    problem_solution: |-
+      Problem:
+      {problem}
+
+      Official solution:
+      {solution}
+
+methods:
+  prompting:
+    # Zero-shot absolute rating. The scale is the model's own; correlations are scale-free.
+    scale_min: 1                # 1-9 so every rating is ONE token: the expected rating below is then well defined
+    scale_max: 9
+    instruction: >-
+      Rate the difficulty of this problem for the contestants who attempt it, on a scale from
+      {scale_min} (very easy) to {scale_max} (extremely hard). Reply with the number only.
+    decoding:
+      do_sample: false           # greedy: deterministic, so one sample per problem suffices
+      max_new_tokens: 8
+      temperature: null
+      top_p: null
+    # Also record the probability-weighted expected rating over the scale tokens at the first
+    # answer position (continuous, never unparseable). Reported as a secondary prompting variant.
+    record_expected_rating: true
+    unparseable_policy: median    # median (primary: keeps n fixed for paired tests) | drop (sensitivity)
+
+  probe:
+    layers: all                   # all n_layers + 1 hidden states (embeddings + 32 blocks = 33) or a list of ints
+    pooling: [last, mean]         # last non-pad token, and mean over non-pad tokens
+    feature_dtype: float16
+    standardize: true             # z-score features with TRAIN statistics only
+    ridge_alphas: [0.1, 1, 10, 100, 1000, 10000, 100000]
+    selection: val                # layer, pooling and alpha are chosen together by VAL Spearman rho;
+                                  # test is never used for any choice (per-layer test rho is descriptive only)
+
+  finetune:
+    # LoRA targets cover both layer types of the hybrid backbone: full attention (q/k/v/o_proj) and
+    # Gated DeltaNet (in_proj_qkv, in_proj_z, out_proj), plus the MLP. Same targets in both methods.
+    # Regression head on the last token (AutoModelForSequenceClassification, num_labels=1), LoRA.
+    lora:
+      r: 16
+      alpha: 32
+      dropout: 0.05
+      target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+      modules_to_save: [score]    # the new regression head is trained in full
+    target_transform: zscore      # z-score ratings with train mean/std; predictions inverted back
+    loss: mse
+    optim: adamw_torch
+    learning_rate: 1.0e-4
+    head_learning_rate: 1.0e-3
+    lr_scheduler: cosine
+    warmup_ratio: 0.05
+    weight_decay: 0.0
+    max_grad_norm: 1.0
+    num_epochs: 3
+    per_device_batch_size: 1      # 20 GB budget; sequences up to max_length
+    grad_accum_steps: 16          # effective batch 16 (unchanged)
+    gradient_checkpointing: true
+    eval_every_epoch: true
+    select_checkpoint_by: val_spearman
+
+  instruct:
+    # Instruction tuning: the model WRITES the rating as text, next-token loss on answer tokens only.
+    lora:
+      r: 16
+      alpha: 32
+      dropout: 0.05
+      target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+      modules_to_save: []
+    instruction: >-
+      Rate the difficulty of this problem for the contestants who attempt it, as a number
+      between 0.00 (easiest) and 1.00 (hardest). Reply with the number only.
+    target_format: "{:.2f}"       # gold rating written as text, e.g. 0.43
+    optim: adamw_torch
+    learning_rate: 1.0e-4
+    lr_scheduler: cosine
+    warmup_ratio: 0.05
+    weight_decay: 0.0
+    max_grad_norm: 1.0
+    num_epochs: 3
+    per_device_batch_size: 1
+    grad_accum_steps: 16          # effective batch 16
+    gradient_checkpointing: true
+    select_checkpoint_by: val_spearman
+    decoding:
+      do_sample: false
+      max_new_tokens: 8
+      temperature: null
+      top_p: null
+    unparseable_policy: median
+
+# Hyper-parameter search spaces. EVERY trial is run with run_role: hp_search and its GPU time
+# counts towards that estimator's total cost (Dodge et al., 2019). Selection uses VAL only.
+hp_search:
+  finetune:
+    learning_rate: [5.0e-5, 1.0e-4, 2.0e-4]
+    lora.r: [8, 16]
+  instruct:
+    learning_rate: [5.0e-5, 1.0e-4, 2.0e-4]
+    lora.r: [8, 16]
+  probe: {}                       # alpha/layer/pooling chosen inside the probe notebook (CPU)
+  prompting: {}                   # no tuning: the prompt above is fixed before seeing test data
+
+# Evaluation (07_evaluate, 08_cost_benefit). Read with e2h.config.load_eval_config(); it is NOT part
+# of any run's config, so changing it never invalidates saved predictions. 07 saves the resolved
+# block with its results.
+evaluation:
+  # CO-PRIMARY metrics. Contest identity alone (ref:contest_mean) gives overall rho = 0.96 on the test
+  # set but within-contest rho = 0, so overall rho mostly rewards recognising the contest.
+  #   spearman   = overall Spearman rho over all test items (average-rank ties)
+  #   within_rho = Spearman rho inside each contest, combined weighted by n test problems per contest
+  primary_metrics: [spearman, within_rho]
+  metrics: [spearman, within_rho, within_rho_unweighted, pearson, partial_len, partial_len_contest, partial_pslen_contest]
+  min_n_contest: 10               # contests with fewer test items are left out of within_rho (none are)
+  bootstrap:
+    B: 10000                      # paper (leakage-group) clusters resampled within contest strata
+    seed: 20261116
+    alpha: 0.05
+    ci: [percentile, bca]         # percentile = headline, BCa (cluster jackknife) = check
+  holm:
+    # one family = every planned contrast x every primary metric (17 contrasts x 2 = 34 tests when all
+    # 8 conditions + prompting(E) exist). Secondary metrics: Holm within each metric, descriptive.
+    joint_primary_family: true
+    label_efficiency_family: separate   # fractions vs prompting/P, x 2 primary metrics, own family
+  unparseable_policy: median      # median (keeps n fixed for paired tests) | drop (sensitivity)
+  primary_seed: 1234
+  variants:
+    - {method: prompting, pred_col: pred_expected, name: prompting(E)}
+  cost_benefit:
+    accuracy_metric: within_rho   # primary axis for the Pareto frontier and label-efficiency curves
+    secondary_metric: spearman    # drawn as the second panel
+    hp_charge: full               # full | split
+

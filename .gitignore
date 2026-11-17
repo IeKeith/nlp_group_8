@@ -1,0 +1,17 @@
+# Python environment (rebuild with scripts/setup_cluster.sh)
+finetune/
+__pycache__/
+.ipynb_checkpoints/
+# Large or re-creatable outputs
+features/
+data/raw/
+runs/*/extra/adapter/
+runs_mock/
+runs_test/
+results/*_MOCK/
+# Overnight logs: keep log.txt, skip executed notebook copies and the runner's kernel files
+logs/*/*.ipynb
+logs/*/jupyter/
+logs/overnight_latest
+# Zips
+*.zip

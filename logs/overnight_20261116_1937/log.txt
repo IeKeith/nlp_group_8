@@ -1,0 +1,20 @@
+[2026-11-16 19:37:43] python /home/jovyan/e2h_project/finetune/bin/python
+[2026-11-16 19:37:45] GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb | free 23.4 / 23.6 GiB
+[2026-11-16 19:37:45] 11 steps; stop-at none; outputs in /home/jovyan/e2h_project/logs/overnight_20261116_1937
+[2026-11-16 19:37:45] START 1/11  01_reference_baselines.ipynb  (reference baselines)  flags={}
+[2026-11-16 19:38:19] END   1/11  reference baselines  0.6 min  -> 01_01_reference_baselines.ipynb
+[2026-11-16 19:38:19] START 2/11  02_prompting.ipynb  (prompting)  flags={'SMOKE': False}
+[2026-11-16 20:08:36] END   2/11  prompting  30.3 min  -> 02_02_prompting.ipynb
+[2026-11-16 20:08:36] START 3/11  03_extract_hidden_states.ipynb  (hidden states)  flags={'SMOKE': False}
+[2026-11-16 20:30:53] END   3/11  hidden states  22.3 min  -> 03_03_extract_hidden_states.ipynb
+[2026-11-16 20:30:53] START 4/11  04_linear_probe.ipynb  (linear probe)  flags={'SMOKE': False}
+[2026-11-16 20:54:09] END   4/11  linear probe  23.3 min  -> 04_04_linear_probe.ipynb
+[2026-11-16 20:54:09] START 5/11  05_finetune_regression.ipynb  (fine-tune: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
+[2026-11-16 23:54:43] END   5/11  fine-tune: main  180.6 min  -> 05_05_finetune_regression_main.ipynb
+[2026-11-16 23:54:43] START 6/11  06_instruction_tune.ipynb  (instruct: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
+[2026-11-17 03:11:56] END   6/11  instruct: main  197.2 min  -> 06_06_instruction_tune_main.ipynb
+[2026-11-17 03:11:56] START 7/11  07_evaluate.ipynb  (evaluation (interim))  flags={}
+[2026-11-17 03:14:39] END   7/11  evaluation (interim)  2.7 min  -> 07_07_evaluate.ipynb
+[2026-11-17 03:14:39] START 8/11  05_finetune_regression.ipynb  (fine-tune: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
+[2026-11-17 04:23:07] END   8/11  fine-tune: label efficiency  68.5 min  -> 08_05_finetune_regression_label_efficiency.ipynb
+[2026-11-17 04:23:07] START 9/11  06_instruction_tune.ipynb  (instruct: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}

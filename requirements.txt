@@ -1,0 +1,28 @@
+# CPU notebooks (00, 01, 04, 07, 08)
+numpy>=1.26
+pandas>=2.2
+scipy>=1.12
+scikit-learn>=1.4       # split_v1 was BUILT with 1.4.1.post1; newer versions fold differently, so never rebuild it (00 checks)
+pyarrow>=14            # with numpy 1.x installed use pyarrow<17 (17+ is built for numpy 2)
+matplotlib>=3.8
+pyyaml>=6
+huggingface_hub>=0.26
+jupyter
+nbformat
+nbclient
+
+# GPU notebooks (02, 03, 05, 06) and scripts/gpu_memory_check.py. Backbone: Qwen/Qwen3.5-9B
+# (model_type qwen3_5, hybrid Gated DeltaNet + attention). Needs transformers 5.x.
+# Smoke-tested (tiny-random/qwen3.8, same architecture, on CPU) with:
+#   torch 2.15.0, transformers 5.23.0, peft 0.21.3, accelerate 1.15.0, bitsandbytes 0.50.2 (real 4-bit on CPU),
+#   pandas 3.1.1 and pandas 2.2.1, numpy 2.4 and 1.26
+# Blackwell GPUs (e.g. RTX PRO 6000) need a CUDA 12.8+ build of torch.
+torch>=2.8
+transformers>=5.8,<6     # v6 removes gradient_checkpointing_enable
+peft>=0.17
+accelerate>=1.10
+safetensors
+bitsandbytes>=0.46       # 4-bit NF4 is the default for EVERY estimator (20-24 GB budget)
+# Optional, much faster Gated DeltaNet kernels (otherwise transformers falls back to slow PyTorch code):
+# flash-linear-attention
+# causal-conv1d
