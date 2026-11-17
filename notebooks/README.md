@@ -6,10 +6,9 @@ problem + solution}.
 
 | # | notebook | runs on | reads | writes (write-once) |
 |---|---|---|---|---|
-| 00 | `00_data_and_split` | CPU, 1 min | HF `furonghuang-lab/Easy2Hard-Bench` / `E2H-AMC` | `data/processed/e2h_amc.parquet`, `data/splits/split_v1.*` |
-| 01 | `01_reference_baselines` | CPU, seconds | split | `runs/reference-*` (contest-mean and length references; no model) |
+| 01 | `01_data_split_and_baselines` | CPU, 1 min | HF `furonghuang-lab/Easy2Hard-Bench` / `E2H-AMC` | `data/processed/e2h_amc.parquet`, `data/splits/split_v2.*`, `runs/reference-*` (contest-mean and length references; no model) |
 | 02 | `02_prompting` | 1 GPU ≥ 20 GB | split | `runs/prompting-*` (raw text, parsed 1–9 rating, expected rating) |
-| 03 | `03_extract_hidden_states` | 1 GPU ≥ 20 GB | split | `features/v1/<input>/{last,mean}.npy` (33 layers × 4,096, ≈4.3 GB total) |
+| 03 | `03_extract_hidden_states` | 1 GPU ≥ 20 GB | split | `features/v2/<input>/{last,mean}.npy` (33 layers × 4,096, ≈4.3 GB total) |
 | 04 | `04_linear_probe` | CPU (GPU faster) | features | `runs/probe-*` (+ per-layer predictions) |
 | 05 | `05_finetune_regression` | 1 GPU ≥ 20 GB | split | `runs/finetune-*` (+ LoRA adapter) |
 | 06 | `06_instruction_tune` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (+ LoRA adapter) |
@@ -17,7 +16,7 @@ problem + solution}.
 | 08 | `08_cost_benefit` | CPU | `runs/` + latest `results/eval_*` | `results/eval_*/cost_benefit/` |
 
 **Two co-primary metrics.** Results are reported on both:
-* **overall ρ**: Spearman over all 591 test problems, the proposal's metric.
+* **overall ρ**: Spearman over all 596 test problems, the proposal's metric.
 * **within-contest ρ**: Spearman inside each of the 6 contests, combined weighted by the number of
   test problems per contest. The unweighted mean and each contest's ρ are reported next to it.
 
@@ -32,8 +31,10 @@ Pareto frontier and label-efficiency curves on within-contest ρ, with overall �
 panel. All of these settings live in the `evaluation` block of `configs/experiment.yaml`.
 
 **Rules that keep results honest**
-* Every notebook reads `data/splits/split_v1.parquet`. Every run records the split's SHA-256, and
-  07 ignores runs made with a different split.
+* Every notebook reads `data/splits/split_v2.parquet`: a random 70/15/15 train/val/test split,
+  stratified by contest, of the data as released (no deduplication), with 5 CV folds over train + val
+  and nested label-efficiency subsets (10/25/50/100% of train). Every run records the split's SHA-256,
+  and 07 ignores runs made with a different split.
 * Generation, extraction and training happen only in 02–06. Each run is a new folder under `runs/`:
   `config.yaml` (the resolved config), `meta.json`, `predictions.parquet` and `cost.json`, made
   read-only once finished. To redo something, make a new run. Never edit an old one.

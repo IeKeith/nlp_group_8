@@ -1,0 +1,17 @@
+{
+  "seed": 20261116,
+  "method": "random, stratified by contest",
+  "test_frac": 0.15,
+  "val_frac": 0.15,
+  "n_dev_folds": 5,
+  "dedup": "none (data as released)",
+  "sizes": {
+    "train": 2783,
+    "val": 596,
+    "test": 596
+  },
+  "version": "v2",
+  "source": "furonghuang-lab/Easy2Hard-Bench/E2H-AMC",
+  "n": 3975,
+  "sha256": "202c1ac0f4384043d0946f0b58b67953b0c2731d73c13a580ff141085d77cab0"
+}

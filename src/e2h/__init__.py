@@ -4,7 +4,7 @@ Modules
   paths     project directories
   config    configs/experiment.yaml loader, hashing (one config drives every notebook)
   data      E2H-AMC download / canonical table / model input text
-  split     leakage-aware grouped, contest-stratified split + nested label-budget subsets
+  split     random 70/15/15 contest-stratified split + CV folds + nested label-budget subsets
   runs      write-once run folders (predictions + resolved config + cost)
   cost      consistent GPU-hour / memory / token accounting
   parsing   rating parser + unparseable-output policy (applied at evaluation time)
