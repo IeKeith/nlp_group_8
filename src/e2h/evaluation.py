@@ -18,7 +18,7 @@ METHOD_ORDER = ["prompting", "probe", "finetune", "instruct"]
 
 def condition_label(method: str, input_: str, train_fraction: float = 1.0, reference: str | None = None,
                     variant: str | None = None) -> str:
-    if reference:
+    if isinstance(reference, str) and reference:   # NaN (missing reference) is truthy, so test the type
         return f"ref:{reference}"
     lab = f"{variant or method}/{'P' if input_ == 'problem' else 'P+S'}"
     if train_fraction and float(train_fraction) < 1.0:

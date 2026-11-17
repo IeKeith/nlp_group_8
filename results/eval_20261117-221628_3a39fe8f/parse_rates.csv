@@ -1,0 +1,10 @@
+condition,parse_rate,n_unparseable
+prompting/P,1.0,0
+prompting(E)/P,1.0,0
+prompting/P+S,1.0,0
+prompting(E)/P+S,1.0,0
+instruct/P,1.0,0
+instruct/P+S,1.0,0
+instruct/P@10%,1.0,0
+instruct/P@25%,1.0,0
+instruct/P@50%,1.0,0
