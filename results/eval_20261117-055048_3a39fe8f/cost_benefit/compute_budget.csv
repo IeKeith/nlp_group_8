@@ -1,0 +1,5 @@
+kind,method,gpu_h,runs
+cv,probe,1.1559012105489321,5
+cv,reference,0.0,15
+final,instruct,0.6305775635932677,1
+final,reference,0.0,3

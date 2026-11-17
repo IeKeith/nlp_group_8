@@ -1,0 +1,90 @@
+{
+  "primary_metrics": [
+    "spearman",
+    "within_rho"
+  ],
+  "metrics": [
+    "spearman",
+    "within_rho",
+    "within_rho_unweighted",
+    "pearson",
+    "partial_len",
+    "partial_len_contest",
+    "partial_pslen_contest"
+  ],
+  "min_n_contest": 10,
+  "bootstrap": {
+    "B": 10000,
+    "seed": 20261116,
+    "alpha": 0.05,
+    "ci": [
+      "percentile",
+      "bca"
+    ]
+  },
+  "holm": {
+    "joint_primary_family": true,
+    "label_efficiency_family": "separate"
+  },
+  "unparseable_policy": "median",
+  "primary_seed": 1234,
+  "variants": [
+    {
+      "method": "prompting",
+      "pred_col": "pred_expected",
+      "name": "prompting(E)"
+    }
+  ],
+  "cost_benefit": {
+    "accuracy_metric": "within_rho",
+    "secondary_metric": "spearman",
+    "hp_charge": "full"
+  },
+  "runs_dir": "runs",
+  "include_mock": false,
+  "B": 10000,
+  "boot_seed": 20261116,
+  "alpha": 0.05,
+  "split_file": "data/splits/split_v1.parquet",
+  "test_items_scored": 591,
+  "runs": [
+    {
+      "label": "ref:contest_mean",
+      "run_id": "reference-P-tf100-s1234-final-contest_mean-ec1aba3bf115-20261116-193804"
+    },
+    {
+      "label": "ref:length_problem",
+      "run_id": "reference-P-tf100-s1234-final-length_problem-ec1aba3bf115-20261116-193813"
+    },
+    {
+      "label": "ref:length_problem_solution",
+      "run_id": "reference-PS-tf100-s1234-final-length_problem_solution-612adea097a7-20261116-193816"
+    },
+    {
+      "label": "ref:nan",
+      "run_id": "instruct-P-tf50-s1234-final-a55da508dfba-20261117-050821"
+    }
+  ],
+  "cv_runs": [
+    "reference-P-tf100-s1234-cv-fold0-contest_mean-ec1aba3bf115-20261116-193810",
+    "reference-P-tf100-s1234-cv-fold1-contest_mean-ec1aba3bf115-20261116-193811",
+    "reference-P-tf100-s1234-cv-fold2-contest_mean-ec1aba3bf115-20261116-193811",
+    "reference-P-tf100-s1234-cv-fold3-contest_mean-ec1aba3bf115-20261116-193812",
+    "reference-P-tf100-s1234-cv-fold4-contest_mean-ec1aba3bf115-20261116-193813",
+    "reference-P-tf100-s1234-cv-fold0-length_problem-ec1aba3bf115-20261116-193814",
+    "reference-P-tf100-s1234-cv-fold1-length_problem-ec1aba3bf115-20261116-193814",
+    "reference-P-tf100-s1234-cv-fold2-length_problem-ec1aba3bf115-20261116-193815",
+    "reference-P-tf100-s1234-cv-fold3-length_problem-ec1aba3bf115-20261116-193815",
+    "reference-P-tf100-s1234-cv-fold4-length_problem-ec1aba3bf115-20261116-193816",
+    "reference-PS-tf100-s1234-cv-fold0-length_problem_solution-612adea097a7-20261116-193816",
+    "reference-PS-tf100-s1234-cv-fold1-length_problem_solution-612adea097a7-20261116-193817",
+    "reference-PS-tf100-s1234-cv-fold2-length_problem_solution-612adea097a7-20261116-193817",
+    "reference-PS-tf100-s1234-cv-fold3-length_problem_solution-612adea097a7-20261116-193818",
+    "reference-PS-tf100-s1234-cv-fold4-length_problem_solution-612adea097a7-20261116-193818",
+    "probe-PS-tf100-s1234-cv-fold0-82d06aeed553-20261116-204431",
+    "probe-PS-tf100-s1234-cv-fold1-82d06aeed553-20261116-204655",
+    "probe-PS-tf100-s1234-cv-fold2-82d06aeed553-20261116-204904",
+    "probe-PS-tf100-s1234-cv-fold3-82d06aeed553-20261116-205048",
+    "probe-PS-tf100-s1234-cv-fold4-82d06aeed553-20261116-205230"
+  ]
+}

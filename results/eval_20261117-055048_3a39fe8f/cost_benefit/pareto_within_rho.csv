@@ -1,0 +1,4 @@
+condition,method,input,train_fraction,trainable_params,one_off_gpu_h,hp_search_gpu_h,test_infer_gpu_h,total_gpu_h,infer_s_per_problem,tokens_in_per_problem,tokens_out_per_problem,peak_mem_gb,n_gpus,gpu_hour_usd,usd,estimate,ci_lo,ci_hi,on_frontier,worth_its_cost_CI
+ref:contest_mean,reference,problem,1.0,0,0.0,0.0,0.0,0.0,,,,0.0,1,2.5,0.0,0.0,0.0,0.0,False,True
+ref:length_problem,reference,problem,1.0,0,0.0,0.0,0.0,0.0,,,,0.0,1,2.5,0.0,0.13273333754727268,0.05909066577750961,0.19983572775543698,False,True
+ref:length_problem_solution,reference,problem_solution,1.0,0,0.0,0.0,0.0,0.0,,,,0.0,1,2.5,0.0,0.5022594791346306,0.4301257662804954,0.564921152976801,True,True

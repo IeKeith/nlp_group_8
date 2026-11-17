@@ -19,3 +19,21 @@ nohup: ignoring input
 [2026-11-17 03:14:39] START 8/11  05_finetune_regression.ipynb  (fine-tune: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
 [2026-11-17 04:23:07] END   8/11  fine-tune: label efficiency  68.5 min  -> 08_05_finetune_regression_label_efficiency.ipynb
 [2026-11-17 04:23:07] START 9/11  06_instruction_tune.ipynb  (instruct: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
+[2026-11-17 05:48:17] END   9/11  instruct: label efficiency  85.2 min  -> 09_06_instruction_tune_label_efficiency.ipynb
+[2026-11-17 05:48:17] START 10/11  07_evaluate.ipynb  (evaluation (final))  flags={}
+[2026-11-17 05:50:49] END   10/11  evaluation (final)  2.5 min  -> 10_07_evaluate.ipynb
+[2026-11-17 05:50:49] START 11/11  08_cost_benefit.ipynb  (cost-benefit)  flags={}
+[2026-11-17 05:51:13] END   11/11  cost-benefit  0.4 min  -> 11_08_cost_benefit.ipynb
+[2026-11-17 05:51:13] ALL DONE in 10.22 h
+[2026-11-17 05:51:13] SUMMARY
+   1. reference baselines              OK               0.6 min
+   2. prompting                        OK              30.3 min
+   3. hidden states                    OK              22.3 min
+   4. linear probe                     OK              23.3 min
+   5. fine-tune: main                  OK             180.6 min
+   6. instruct: main                   OK             197.2 min
+   7. evaluation (interim)             OK               2.7 min
+   8. fine-tune: label efficiency      OK              68.5 min
+   9. instruct: label efficiency       OK              85.2 min
+  10. evaluation (final)               OK               2.5 min
+  11. cost-benefit                     OK               0.4 min
