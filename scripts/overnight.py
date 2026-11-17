@@ -17,7 +17,7 @@ What it does
 * --stop-at 08:30 starts no new step after that time (a running step is not interrupted).
 
 Order = most important first, so a short night still yields the main comparison:
-  01 reference baselines (CPU, minutes; also checks the environment)
+  01 data checks, split, reference baselines (CPU, minutes; also checks the environment)
   02 prompting, 03 hidden states, 04 linear probe
   05 regression fine-tune, main runs only    06 instruction tuning, main runs only
   07 evaluation (interim results)
@@ -47,7 +47,7 @@ NB_DIR = ROOT / "notebooks"
 
 # (notebook number, notebook file, flags to set in its CONFIG cell, label)
 PLAN = [
-    ("01", "01_reference_baselines.ipynb", {}, "reference baselines"),
+    ("01", "01_data_split_and_baselines.ipynb", {}, "data, split, reference baselines"),
     ("02", "02_prompting.ipynb", {"SMOKE": False}, "prompting"),
     ("03", "03_extract_hidden_states.ipynb", {"SMOKE": False}, "hidden states"),
     ("04", "04_linear_probe.ipynb", {"SMOKE": False}, "linear probe"),

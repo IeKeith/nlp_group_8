@@ -26,8 +26,8 @@ shared:
   include_contest_in_input: false # contest name alone gives rho ~0.96 overall; keep text-only
   train_fraction: 1.0             # 0.10 | 0.25 | 0.50 | 1.0 (nested, problem-only label-efficiency study)
   seed: 1234                      # change per repeat; every run records it
-  split_file: data/splits/split_v1.parquet
-  split_version: v1
+  split_file: data/splits/split_v2.parquet
+  split_version: v2
   max_length: 1024                # tokens for the INPUT; truncation is counted and logged per problem. 1024 fits LoRA training on the 24 GB MIG slice (finetune peak 17.3 GiB at 1017 tokens; 1529 tokens = 23.1 GiB, too big). ~2-3% of problem+solution inputs are truncated.
   inference_batch_size: 8         # fixed across methods so seconds/problem is comparable
   hardware:
@@ -156,7 +156,7 @@ evaluation:
   metrics: [spearman, within_rho, within_rho_unweighted, pearson, partial_len, partial_len_contest, partial_pslen_contest]
   min_n_contest: 10               # contests with fewer test items are left out of within_rho (none are)
   bootstrap:
-    B: 10000                      # paper (leakage-group) clusters resampled within contest strata
+    B: 10000                      # contest papers resampled as clusters within contest strata
     seed: 20261116
     alpha: 0.05
     ci: [percentile, bca]         # percentile = headline, BCa (cluster jackknife) = check

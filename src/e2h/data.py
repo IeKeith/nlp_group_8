@@ -1,6 +1,6 @@
 """Loading E2H-AMC and building model inputs.
 
-Facts checked in notebooks/00_data_and_split.ipynb (HF snapshot downloaded 2026-11-16):
+Facts checked in notebooks/01_data_split_and_baselines.ipynb (HF snapshot downloaded 2026-11-16):
 * 3,975 problems = HF 'train' (1,000) + HF 'eval' (2,975). We pool both and make our own split.
 * tags: AMC8 461, AMC10 904, AMC12 583, AIME 284, HMMT-Nov 781, HMMT-Feb 962 (matches the proposal).
 * `rating` in [0, 1], 0 = easiest, 1 = hardest (min-max scaled `unnorm_rating`); within a

@@ -1,0 +1,21 @@
+{
+  "run_id": "reference-P-tf100-s1234-cv-fold2-contest_mean-36d09d8d9254-20261117-235448",
+  "method": "reference",
+  "input": "problem",
+  "condition": "ref:contest_mean",
+  "model_id": null,
+  "model_revision": null,
+  "config_hash": "36d09d8d9254",
+  "seed": 1234,
+  "train_fraction": 1.0,
+  "role": "cv",
+  "fold": 2,
+  "split_file": "data/splits/split_v2.parquet",
+  "split_version": "v2",
+  "split_sha256": "202c1ac0f4384043d0946f0b58b67953b0c2731d73c13a580ff141085d77cab0",
+  "created": "2026-11-17T23:54:48",
+  "status": "complete",
+  "reference": "contest_mean",
+  "finished": "2026-11-17T23:54:48",
+  "n_predictions": 676
+}

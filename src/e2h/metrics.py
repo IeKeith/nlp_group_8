@@ -28,7 +28,7 @@ partial_pslen_contest  As partial_len_contest but with problem + solution length
 
 Bootstrap
 ---------
-Resampling unit: items are resampled in CLUSTERS (leakage groups ~ papers) WITHIN contest strata.
+Resampling unit: items are resampled in CLUSTERS (contest papers) WITHIN contest strata.
 Items on one paper share a calibration and a style, so they are not independent; resampling single
 items would give CIs that are too narrow. Strata keep the contest mix fixed, matching how the test
 set was built. B resamples are drawn ONCE with a fixed seed and reused for every condition and
