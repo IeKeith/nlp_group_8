@@ -37,7 +37,7 @@ def make_split(df: pd.DataFrame, seed: int = 20261116) -> tuple[pd.DataFrame, di
     tags = df["tag"].astype(str).to_numpy()
     n = len(df)
     split = np.full(n, "train", dtype=object)
-    cv_fold = np.full(n, -1)
+    cv_fold = np.full(n, -1, dtype=np.int64)     # explicit: the default int is int32 on Windows with numpy < 2
     for t in sorted(np.unique(tags)):
         idx = rng.permutation(np.flatnonzero(tags == t))
         n_test, n_val = int(round(TEST_FRAC * len(idx))), int(round(VAL_FRAC * len(idx)))
