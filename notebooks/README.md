@@ -14,6 +14,26 @@ problem + solution}.
 | 06 | `06_instruction_tune` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (+ LoRA adapter) |
 | 07 | `07_evaluate` | CPU, minutes | `runs/` only | `results/eval_<time>_<hash>/` |
 | 08 | `08_cost_benefit` | CPU | `runs/` + latest `results/eval_*` | `results/eval_*/cost_benefit/` |
+| 09 | `09_agents` | 1 GPU ≥ 20 GB, **~5–11 h** (estimate) | split | `runs/agents-*` (N blind solver attempts per test problem, judge verdicts, difficulty scores) |
+
+**Extra estimator: agents (09, blind solve, then judge).** N = 8 sampled attempts per test problem
+from the same backbone see the **problem only**. A judge (rules, then the backbone as a YES/NO judge for
+the pairs the rules cannot settle) compares each final answer with the dataset's `answer`. The
+prediction is the smoothed log-odds of failure, log((N − k + 0.5)/(k + 0.5)) with k correct attempts.
+The variants are `agents(fail)` (1 − k/N), `agents(combo)` (failure rate, ties broken by disagreement
+and then tokens) and `agents(agree)` (answer disagreement only, which needs no answer key). It is
+zero-shot, with 0 trainable parameters, test-only and no CV. In the label-efficiency plot it is a flat band.
+* It is **one** condition, `agents/P`. Showing the solution to the solvers would give the answer away.
+  The judge uses the answer key, which no other `/P` condition sees, so say this in the paper.
+* It is not in the joint co-primary Holm family. 07 (section 6b) tests it against
+  `evaluation.agents_baselines` in its own exploratory family (`agents_paired.csv`), so it changes no
+  existing p-value.
+* `extra/attempts.parquet` keeps every attempt (raw text, extracted answer, rule and LLM verdicts).
+  Section 5 of 09 re-scores a finished run on CPU into a new run that inherits its cost.
+* Run the smoke test first (`SMOKE = True`). Then run it headless, like 05/06:
+  `nohup jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=finetune notebooks/09_agents.ipynb > logs_09.txt 2>&1 &`.
+  If it is killed, set `RESUME_FROM` to the unfinished run folder. Finished problems and their GPU
+  time are carried over.
 
 **Two co-primary metrics.** Results are reported on both:
 * **overall ρ**: Spearman over all 596 test problems, the proposal's metric.
@@ -35,7 +55,7 @@ panel. All of these settings live in the `evaluation` block of `configs/experime
   stratified by contest, of the data as released (no deduplication), with 5 CV folds over train + val
   and nested label-efficiency subsets (10/25/50/100% of train). Every run records the split's SHA-256,
   and 07 ignores runs made with a different split.
-* Generation, extraction and training happen only in 02–06. Each run is a new folder under `runs/`:
+* Generation, extraction and training happen only in 02–06 and 09. Each run is a new folder under `runs/`:
   `config.yaml` (the resolved config), `meta.json`, `predictions.parquet` and `cost.json`, made
   read-only once finished. To redo something, make a new run. Never edit an old one.
 * 07 and 08 only read. Change metrics, bootstrap settings or the unparseable policy in the

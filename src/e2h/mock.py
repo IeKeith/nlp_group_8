@@ -83,4 +83,35 @@ def write_mock_runs(df: pd.DataFrame, seed: int = 0) -> list:
                             (5121 if method == "probe" else 64_000_000)}
                     cost["total_gpu_hours"] = cost["one_off_gpu_hours"] + cost["per_problem_gpu_hours_total"]
                     dirs.append(w.finalize(out, cost, extra_meta={"mock": True}))
+    dirs.append(write_mock_agents_run(df, rng))
     return dirs
+
+
+def write_mock_agents_run(df: pd.DataFrame, rng) -> object:
+    """One synthetic 09_agents run (problem only, test only): binomial solves out of N with a pass
+    probability that falls with the rating, so it shows the ceiling / floor ties of the real method."""
+    from .agents import score_problems
+    cfg = load_config("agents", {"input": "problem"})
+    N, cap = int(cfg["n_agents"]), int(cfg["decoding"]["max_new_tokens"])
+    w = RunWriter(cfg, "agents", runs_root=MOCK_ROOT, tag=f"mock{rng.integers(1e6)}")
+    sub = df[df.split == "test"]
+    p_solve = 1 / (1 + np.exp((sub["rating"].to_numpy() - 0.55) / 0.08 + rng.normal(0, 0.8, len(sub))))
+    att = []
+    for pid, p in zip(sub.problem_id, p_solve):
+        for a in range(N):
+            ok = rng.random() < p
+            att.append({"problem_id": pid, "attempt": a, "correct": ok,
+                        "norm_answer": "42" if ok else str(rng.integers(0, 4)),
+                        "tokens_out": int(min(cap, rng.normal(400 + 500 * (1 - p), 120))),
+                        "hit_max_tokens": False, "answer_source": "boxed"})
+    att = pd.DataFrame(att)
+    att["tokens_out"] = att.tokens_out.clip(lower=20)
+    out = score_problems(att, N, cap).assign(eval_split="test", parse_ok=True)
+    n = len(sub)
+    tok_out = float(att.tokens_out.sum() / n)
+    cost = {"gpu_name": "MOCK", "n_gpus": 1, "gpu_hour_usd": 2.5, "inference_batch_size": 8,
+            "one_off_gpu_hours": 0.0, "per_problem_gpu_hours_total": 40.0 * n / 3600,
+            "infer_s_per_problem": 40.0, "tokens_in_per_problem": 200.0 * N,
+            "tokens_out_per_problem": tok_out, "peak_mem_gb": 60.0, "trainable_params": 0}
+    cost["total_gpu_hours"] = cost["per_problem_gpu_hours_total"]
+    return w.finalize(out, cost, extra_meta={"mock": True, "answer_key_used": True, "n_agents": N})
