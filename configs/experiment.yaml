@@ -131,6 +131,32 @@ methods:
       top_p: null
     unparseable_policy: median
 
+  agents:
+    # Blind solve, then judge (09_agents). N solver attempts per problem; the solvers see the
+    # PROBLEM ONLY (input must stay "problem": the solution contains the answer). A judge compares each
+    # final answer with the dataset's `answer`: rules first, then the backbone as a YES/NO judge for the
+    # pairs the rules cannot settle. Zero-shot: no training labels, no tuning on test.
+    # The answer key IS used (by the judge), unlike the other P conditions: see meta.answer_key_used.
+    n_agents: 8
+    prompt:
+      system: >-
+        You are a strong mathematics competition student. You solve problems carefully and
+        check your work.
+    instruction: >-
+      Solve the problem. Reason step by step, then write the final answer on its own line as
+      \boxed{answer}, in simplest exact form.
+    decoding:
+      do_sample: true            # Qwen3.5 non-thinking defaults: temperature 0.7, top_p 0.8, top_k 20
+      temperature: 0.7
+      top_p: 0.8
+      top_k: 20
+      max_new_tokens: 1024       # ONE cap for every problem (a per-contest cap would leak contest identity)
+    problems_per_batch: null     # null = shared.inference_batch_size problems, i.e. that many x n_agents sequences
+    judge:
+      llm_fallback: true         # false = undecided pairs count as wrong (rules only)
+      max_new_tokens: 4
+    eval_splits: [test]          # train/val are not needed (nothing is trained); test only keeps GPU time ~5-11 h
+
 # Hyper-parameter search spaces. EVERY trial is run with run_role: hp_search and its GPU time
 # counts towards that estimator's total cost (Dodge et al., 2019). Selection uses VAL only.
 hp_search:
@@ -142,6 +168,7 @@ hp_search:
     lora.r: [8, 16]
   probe: {}                       # alpha/layer/pooling chosen inside the probe notebook (CPU)
   prompting: {}                   # no tuning: the prompt above is fixed before seeing test data
+  agents: {}                      # no tuning: prompt, N, temperature and cap fixed before seeing test data
 
 # Evaluation (07_evaluate, 08_cost_benefit). Read with e2h.config.load_eval_config(); it is NOT part
 # of any run's config, so changing it never invalidates saved predictions. 07 saves the resolved
@@ -168,6 +195,13 @@ evaluation:
   primary_seed: 1234
   variants:
     - {method: prompting, pred_col: pred_expected, name: prompting(E)}
+    # agents (09): pred = log-odds of failure. Variants share its run (and its cost in 08).
+    - {method: agents, pred_col: pred_fail, name: agents(fail)}     # same ranks as pred; differs for Pearson
+    - {method: agents, pred_col: pred_combo, name: agents(combo)}   # failure, ties broken by disagreement then tokens
+    - {method: agents, pred_col: pred_agree, name: agents(agree)}   # disagreement only: needs no answer key
+  # agents conditions are NOT in the joint co-primary Holm family (that would change existing
+  # p-values); 07 tests them in their own exploratory family against these baselines:
+  agents_baselines: [prompting/P, prompting(E)/P, probe/P, instruct/P, instruct/P+S]
   cost_benefit:
     accuracy_metric: within_rho   # primary axis for the Pareto frontier and label-efficiency curves
     secondary_metric: spearman    # drawn as the second panel

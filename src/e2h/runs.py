@@ -27,7 +27,7 @@ from .config import config_hash, dump_yaml
 from .data import file_sha256
 from .paths import ROOT, RUNS
 
-METHODS = ("prompting", "probe", "finetune", "instruct", "reference")
+METHODS = ("prompting", "probe", "finetune", "instruct", "reference", "agents")
 PRED_REQUIRED = ["problem_id", "eval_split", "pred"]
 
 
