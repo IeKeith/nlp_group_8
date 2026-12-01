@@ -1,0 +1,23 @@
+{
+  "run_id": "instruct-P-tf50-s1234-final-5b3f662fe985-20261130-044642",
+  "method": "instruct",
+  "input": "problem",
+  "condition": "instruct/P",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "model_revision": null,
+  "config_hash": "5b3f662fe985",
+  "seed": 1234,
+  "train_fraction": 0.5,
+  "role": "final",
+  "fold": null,
+  "split_file": "data/splits/split_v2.parquet",
+  "split_version": "v2",
+  "split_sha256": "202c1ac0f4384043d0946f0b58b67953b0c2731d73c13a580ff141085d77cab0",
+  "created": "2026-11-30T04:46:42",
+  "status": "complete",
+  "best_epoch": 2,
+  "val_spearman_at_selection": 0.8821950250037781,
+  "model_revision_resolved": null,
+  "finished": "2026-11-30T05:27:44",
+  "n_predictions": 1192
+}

@@ -1,39 +1,47 @@
-nohup: ignoring input
-[2026-11-16 19:37:43] python /home/jovyan/e2h_project/finetune/bin/python
-[2026-11-16 19:37:45] GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb | free 23.4 / 23.6 GiB
-[2026-11-16 19:37:45] 11 steps; stop-at none; outputs in /home/jovyan/e2h_project/logs/overnight_20261116_1937
-[2026-11-16 19:37:45] START 1/11  01_reference_baselines.ipynb  (reference baselines)  flags={}
-[2026-11-16 19:38:19] END   1/11  reference baselines  0.6 min  -> 01_01_reference_baselines.ipynb
-[2026-11-16 19:38:19] START 2/11  02_prompting.ipynb  (prompting)  flags={'SMOKE': False}
-[2026-11-16 20:08:36] END   2/11  prompting  30.3 min  -> 02_02_prompting.ipynb
-[2026-11-16 20:08:36] START 3/11  03_extract_hidden_states.ipynb  (hidden states)  flags={'SMOKE': False}
-[2026-11-16 20:30:53] END   3/11  hidden states  22.3 min  -> 03_03_extract_hidden_states.ipynb
-[2026-11-16 20:30:53] START 4/11  04_linear_probe.ipynb  (linear probe)  flags={'SMOKE': False}
-[2026-11-16 20:54:09] END   4/11  linear probe  23.3 min  -> 04_04_linear_probe.ipynb
-[2026-11-16 20:54:09] START 5/11  05_finetune_regression.ipynb  (fine-tune: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
-[2026-11-16 23:54:43] END   5/11  fine-tune: main  180.6 min  -> 05_05_finetune_regression_main.ipynb
-[2026-11-16 23:54:43] START 6/11  06_instruction_tune.ipynb  (instruct: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
-[2026-11-17 03:11:56] END   6/11  instruct: main  197.2 min  -> 06_06_instruction_tune_main.ipynb
-[2026-11-17 03:11:56] START 7/11  07_evaluate.ipynb  (evaluation (interim))  flags={}
-[2026-11-17 03:14:39] END   7/11  evaluation (interim)  2.7 min  -> 07_07_evaluate.ipynb
-[2026-11-17 03:14:39] START 8/11  05_finetune_regression.ipynb  (fine-tune: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
-[2026-11-17 04:23:07] END   8/11  fine-tune: label efficiency  68.5 min  -> 08_05_finetune_regression_label_efficiency.ipynb
-[2026-11-17 04:23:07] START 9/11  06_instruction_tune.ipynb  (instruct: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
-[2026-11-17 05:48:17] END   9/11  instruct: label efficiency  85.2 min  -> 09_06_instruction_tune_label_efficiency.ipynb
-[2026-11-17 05:48:17] START 10/11  07_evaluate.ipynb  (evaluation (final))  flags={}
-[2026-11-17 05:50:49] END   10/11  evaluation (final)  2.5 min  -> 10_07_evaluate.ipynb
-[2026-11-17 05:50:49] START 11/11  08_cost_benefit.ipynb  (cost-benefit)  flags={}
-[2026-11-17 05:51:13] END   11/11  cost-benefit  0.4 min  -> 11_08_cost_benefit.ipynb
-[2026-11-17 05:51:13] ALL DONE in 10.22 h
-[2026-11-17 05:51:13] SUMMARY
-   1. reference baselines              OK               0.6 min
-   2. prompting                        OK              30.3 min
-   3. hidden states                    OK              22.3 min
-   4. linear probe                     OK              23.3 min
-   5. fine-tune: main                  OK             180.6 min
-   6. instruct: main                   OK             197.2 min
-   7. evaluation (interim)             OK               2.7 min
-   8. fine-tune: label efficiency      OK              68.5 min
-   9. instruct: label efficiency       OK              85.2 min
-  10. evaluation (final)               OK               2.5 min
-  11. cost-benefit                     OK               0.4 min
+[2026-11-29 18:53:59] python /home/jovyan/e2h_project/finetune/bin/python
+[2026-11-29 18:54:01] GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb | free 23.4 / 23.6 GiB
+[2026-11-29 18:54:01] 11 steps; stop-at none; outputs in /home/jovyan/e2h_project/logs/overnight_20261129_1853
+[2026-11-29 18:54:01] START 1/11  01_data_split_and_baselines.ipynb  (data, split, reference baselines)  flags={}
+[2026-11-29 18:54:41]   error (last lines):
+    Cell In[6], line 8
+          6 saved = pd.read_parquet(path)
+          7 a = saved.sort_values("problem_id").reset_index(drop=True); b = split.sort_values("problem_id").reset_index(drop=True)
+    ----> 8 assert a.equals(b), "recomputed split differs from the saved file: bump SPLIT_VERSION, never overwrite"
+          9 print("recomputed split is identical to the saved file")
+         10 split = saved
+    
+    AssertionError: recomputed split differs from the saved file: bump SPLIT_VERSION, never overwrite
+[2026-11-29 18:54:41] FAIL  1/11  data, split, reference baselines  0.7 min  -> 01_01_data_split_and_baselines.ipynb
+[2026-11-29 18:54:41] START 2/11  02_prompting.ipynb  (prompting)  flags={'SMOKE': False}
+[2026-11-29 19:28:35] END   2/11  prompting  33.9 min  -> 02_02_prompting.ipynb
+[2026-11-29 19:28:35] START 3/11  03_extract_hidden_states.ipynb  (hidden states)  flags={'SMOKE': False}
+[2026-11-29 19:55:27] END   3/11  hidden states  26.9 min  -> 03_03_extract_hidden_states.ipynb
+[2026-11-29 19:55:27] START 4/11  04_linear_probe.ipynb  (linear probe)  flags={'SMOKE': False}
+[2026-11-29 20:19:17] END   4/11  linear probe  23.8 min  -> 04_04_linear_probe.ipynb
+[2026-11-29 20:19:17] START 5/11  05_finetune_regression.ipynb  (fine-tune: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
+[2026-11-29 23:22:34] END   5/11  fine-tune: main  183.3 min  -> 05_05_finetune_regression_main.ipynb
+[2026-11-29 23:22:34] START 6/11  06_instruction_tune.ipynb  (instruct: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
+[2026-11-30 02:45:49] END   6/11  instruct: main  203.3 min  -> 06_06_instruction_tune_main.ipynb
+[2026-11-30 02:45:49] START 7/11  07_evaluate.ipynb  (evaluation (interim))  flags={}
+[2026-11-30 02:56:17] END   7/11  evaluation (interim)  10.5 min  -> 07_07_evaluate.ipynb
+[2026-11-30 02:56:17] START 8/11  05_finetune_regression.ipynb  (fine-tune: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
+[2026-11-30 04:04:21] END   8/11  fine-tune: label efficiency  68.1 min  -> 08_05_finetune_regression_label_efficiency.ipynb
+[2026-11-30 04:04:21] START 9/11  06_instruction_tune.ipynb  (instruct: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
+[2026-11-30 05:27:48] END   9/11  instruct: label efficiency  83.4 min  -> 09_06_instruction_tune_label_efficiency.ipynb
+[2026-11-30 05:27:48] START 10/11  07_evaluate.ipynb  (evaluation (final))  flags={}
+[2026-11-30 05:41:44] END   10/11  evaluation (final)  13.9 min  -> 10_07_evaluate.ipynb
+[2026-11-30 05:41:44] START 11/11  08_cost_benefit.ipynb  (cost-benefit)  flags={}
+[2026-11-30 05:42:21] END   11/11  cost-benefit  0.6 min  -> 11_08_cost_benefit.ipynb
+[2026-11-30 05:42:21] ALL DONE in 10.81 h
+[2026-11-30 05:42:21] SUMMARY
+   1. data, split, reference baselines FAILED           0.7 min
+   2. prompting                        OK              33.9 min
+   3. hidden states                    OK              26.9 min
+   4. linear probe                     OK              23.8 min
+   5. fine-tune: main                  OK             183.3 min
+   6. instruct: main                   OK             203.3 min
+   7. evaluation (interim)             OK              10.5 min
+   8. fine-tune: label efficiency      OK              68.1 min
+   9. instruct: label efficiency       OK              83.4 min
+  10. evaluation (final)               OK              13.9 min
+  11. cost-benefit                     OK               0.6 min

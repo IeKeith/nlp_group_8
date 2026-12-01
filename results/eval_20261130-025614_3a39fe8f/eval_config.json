@@ -1,0 +1,135 @@
+{
+  "primary_metrics": [
+    "spearman",
+    "within_rho"
+  ],
+  "metrics": [
+    "spearman",
+    "within_rho",
+    "within_rho_unweighted",
+    "pearson",
+    "partial_len",
+    "partial_len_contest",
+    "partial_pslen_contest"
+  ],
+  "min_n_contest": 10,
+  "bootstrap": {
+    "B": 10000,
+    "seed": 20261116,
+    "alpha": 0.05,
+    "ci": [
+      "percentile",
+      "bca"
+    ]
+  },
+  "holm": {
+    "joint_primary_family": true,
+    "label_efficiency_family": "separate"
+  },
+  "unparseable_policy": "median",
+  "primary_seed": 1234,
+  "variants": [
+    {
+      "method": "prompting",
+      "pred_col": "pred_expected",
+      "name": "prompting(E)"
+    }
+  ],
+  "cost_benefit": {
+    "accuracy_metric": "within_rho",
+    "secondary_metric": "spearman",
+    "hp_charge": "full"
+  },
+  "runs_dir": "runs",
+  "include_mock": false,
+  "B": 10000,
+  "boot_seed": 20261116,
+  "alpha": 0.05,
+  "split_file": "data/splits/split_v2.parquet",
+  "test_items_scored": 596,
+  "runs": [
+    {
+      "label": "ref:contest_mean",
+      "run_id": "reference-P-tf100-s1234-final-contest_mean-36d09d8d9254-20261129-185751"
+    },
+    {
+      "label": "ref:length_problem",
+      "run_id": "reference-P-tf100-s1234-final-length_problem-36d09d8d9254-20261129-185755"
+    },
+    {
+      "label": "ref:length_problem_solution",
+      "run_id": "reference-PS-tf100-s1234-final-length_problem_solution-f61971516f8d-20261129-185758"
+    },
+    {
+      "label": "prompting/P",
+      "run_id": "prompting-P-tf100-s1234-final-83f5b268abfb-20261129-190741"
+    },
+    {
+      "label": "prompting/P+S",
+      "run_id": "prompting-PS-tf100-s1234-final-d5aa9f21edc0-20261129-191357"
+    },
+    {
+      "label": "probe/P",
+      "run_id": "probe-P-tf100-s1234-final-284dcf9e083c-20261129-195547"
+    },
+    {
+      "label": "probe/P@50%",
+      "run_id": "probe-P-tf50-s1234-final-ae464310ec1b-20261129-195739"
+    },
+    {
+      "label": "probe/P@25%",
+      "run_id": "probe-P-tf25-s1234-final-f8b294e47e39-20261129-195752"
+    },
+    {
+      "label": "probe/P@10%",
+      "run_id": "probe-P-tf10-s1234-final-832e09b8bf56-20261129-195758"
+    },
+    {
+      "label": "probe/P+S",
+      "run_id": "probe-PS-tf100-s1234-final-9afe4215c44b-20261129-195802"
+    },
+    {
+      "label": "finetune/P",
+      "run_id": "finetune-P-tf100-s1234-final-b4442547b610-20261129-202300"
+    },
+    {
+      "label": "finetune/P+S",
+      "run_id": "finetune-PS-tf100-s1234-final-cf480b3f4d1c-20261129-212533"
+    },
+    {
+      "label": "instruct/P",
+      "run_id": "instruct-P-tf100-s1234-final-eb3486e68e01-20261129-232504"
+    },
+    {
+      "label": "instruct/P+S",
+      "run_id": "instruct-PS-tf100-s1234-final-90bb0aecc0d3-20261130-003800"
+    }
+  ],
+  "cv_runs": [
+    "reference-P-tf100-s1234-cv-fold0-contest_mean-36d09d8d9254-20261129-185753",
+    "reference-P-tf100-s1234-cv-fold1-contest_mean-36d09d8d9254-20261129-185753",
+    "reference-P-tf100-s1234-cv-fold2-contest_mean-36d09d8d9254-20261129-185754",
+    "reference-P-tf100-s1234-cv-fold3-contest_mean-36d09d8d9254-20261129-185754",
+    "reference-P-tf100-s1234-cv-fold4-contest_mean-36d09d8d9254-20261129-185755",
+    "reference-P-tf100-s1234-cv-fold0-length_problem-36d09d8d9254-20261129-185756",
+    "reference-P-tf100-s1234-cv-fold1-length_problem-36d09d8d9254-20261129-185756",
+    "reference-P-tf100-s1234-cv-fold2-length_problem-36d09d8d9254-20261129-185757",
+    "reference-P-tf100-s1234-cv-fold3-length_problem-36d09d8d9254-20261129-185757",
+    "reference-P-tf100-s1234-cv-fold4-length_problem-36d09d8d9254-20261129-185758",
+    "reference-PS-tf100-s1234-cv-fold0-length_problem_solution-f61971516f8d-20261129-185759",
+    "reference-PS-tf100-s1234-cv-fold1-length_problem_solution-f61971516f8d-20261129-185800",
+    "reference-PS-tf100-s1234-cv-fold2-length_problem_solution-f61971516f8d-20261129-185800",
+    "reference-PS-tf100-s1234-cv-fold3-length_problem_solution-f61971516f8d-20261129-185801",
+    "reference-PS-tf100-s1234-cv-fold4-length_problem_solution-f61971516f8d-20261129-185802",
+    "probe-P-tf100-s1234-cv-fold0-284dcf9e083c-20261129-200106",
+    "probe-P-tf100-s1234-cv-fold1-284dcf9e083c-20261129-200252",
+    "probe-P-tf100-s1234-cv-fold2-284dcf9e083c-20261129-200438",
+    "probe-P-tf100-s1234-cv-fold3-284dcf9e083c-20261129-200626",
+    "probe-P-tf100-s1234-cv-fold4-284dcf9e083c-20261129-200817",
+    "probe-PS-tf100-s1234-cv-fold0-9afe4215c44b-20261129-201007",
+    "probe-PS-tf100-s1234-cv-fold1-9afe4215c44b-20261129-201200",
+    "probe-PS-tf100-s1234-cv-fold2-9afe4215c44b-20261129-201350",
+    "probe-PS-tf100-s1234-cv-fold3-9afe4215c44b-20261129-201537",
+    "probe-PS-tf100-s1234-cv-fold4-9afe4215c44b-20261129-201727"
+  ]
+}

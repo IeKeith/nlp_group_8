@@ -1,0 +1,31 @@
+{
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "n_gpus": 1,
+  "cuda": "12.8",
+  "torch": "2.11.0+cu128",
+  "host": "jupyter-50040-5fgroup-5f8",
+  "gpu_hour_usd": 2.5,
+  "inference_batch_size": 8,
+  "phases": {
+    "fit_all_layers": {
+      "kind": "one_off",
+      "n_items": 2783,
+      "peak_mem_gb": 0.288968563079834,
+      "wall_s": 110.59649351332337,
+      "gpu_hours": 0.030721248198145378,
+      "s_per_item": 0.03974002641513596
+    }
+  },
+  "one_off_gpu_hours": 0.14206449229891102,
+  "per_problem_gpu_hours_total": 0.017959731889422983,
+  "total_gpu_hours": 0.160024224188334,
+  "peak_mem_gb": 10.633594989776611,
+  "trainable_params": 4097,
+  "total_params": 5494551040,
+  "fit_wall_s": 110.59649351332337,
+  "fit_device": "cuda",
+  "extraction_one_off_gpu_hours": 0.11134324410076564,
+  "infer_s_per_problem": 0.10848160201664889,
+  "tokens_in_per_problem": 139.36744966442953,
+  "tokens_out_per_problem": 0.0
+}

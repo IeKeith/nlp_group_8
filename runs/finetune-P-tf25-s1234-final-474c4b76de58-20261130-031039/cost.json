@@ -1,0 +1,88 @@
+{
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "n_gpus": 1,
+  "cuda": "12.8",
+  "torch": "2.11.0+cu128",
+  "host": "jupyter-50040-5fgroup-5f8",
+  "gpu_hour_usd": 2.5,
+  "inference_batch_size": 8,
+  "phases": {
+    "train_tokens": {
+      "tokens_in": 294039,
+      "tokens_out": 0
+    },
+    "train_epoch0": {
+      "kind": "one_off",
+      "n_items": null,
+      "peak_mem_gb": 6.426492691040039,
+      "wall_s": 277.76120129972696,
+      "gpu_hours": 0.07715588924992416
+    },
+    "val_epoch0": {
+      "kind": "one_off",
+      "n_items": null,
+      "peak_mem_gb": 7.571793556213379,
+      "wall_s": 67.10643562674522,
+      "gpu_hours": 0.018640676562984786
+    },
+    "train_epoch1": {
+      "kind": "one_off",
+      "n_items": null,
+      "peak_mem_gb": 6.427141189575195,
+      "wall_s": 277.3049316992983,
+      "gpu_hours": 0.07702914769424954
+    },
+    "val_epoch1": {
+      "kind": "one_off",
+      "n_items": null,
+      "peak_mem_gb": 7.574318885803223,
+      "wall_s": 67.07479621563107,
+      "gpu_hours": 0.018631887837675297
+    },
+    "train_epoch2": {
+      "kind": "one_off",
+      "n_items": null,
+      "peak_mem_gb": 6.427141189575195,
+      "wall_s": 278.40333576966077,
+      "gpu_hours": 0.07733425993601688
+    },
+    "val_epoch2": {
+      "kind": "one_off",
+      "n_items": null,
+      "peak_mem_gb": 7.571824073791504,
+      "wall_s": 67.04678133036941,
+      "gpu_hours": 0.018624105925102614
+    },
+    "infer_val": {
+      "kind": "analysis",
+      "n_items": 596,
+      "peak_mem_gb": 7.271591663360596,
+      "wall_s": 67.04388908203691,
+      "gpu_hours": 0.018623302522788033,
+      "s_per_item": 0.11248974678194112,
+      "tokens_in": 84450,
+      "tokens_out": 0
+    },
+    "infer_test": {
+      "kind": "per_problem",
+      "n_items": 596,
+      "peak_mem_gb": 7.530900001525879,
+      "wall_s": 63.66273130662739,
+      "gpu_hours": 0.01768409202961872,
+      "s_per_item": 0.10681666326615334,
+      "tokens_in": 83063,
+      "tokens_out": 0
+    }
+  },
+  "one_off_gpu_hours": 0.28741596720595325,
+  "per_problem_gpu_hours_total": 0.01768409202961872,
+  "total_gpu_hours": 0.305100059235572,
+  "peak_mem_gb": 7.574318885803223,
+  "infer_s_per_problem": 0.10681666326615334,
+  "tokens_in_per_problem": 139.36744966442953,
+  "tokens_out_per_problem": 0.0,
+  "trainable_params": 40112128,
+  "total_params": 4517548544,
+  "n_train": 693,
+  "train_truncated": 0
+}
