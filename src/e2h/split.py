@@ -1,8 +1,8 @@
-"""Random, contest-stratified split of E2H-AMC (split_v2).
+"""Random, contest-stratified split of E2H-AMC.
 
 The data is used as released by Easy2Hard-Bench: no deduplication, no grouping of problems.
 
-Layout (one file, data/splits/split_<version>.parquet, read by every notebook):
+Layout (one file, data/splits/split.parquet, read by every notebook):
   test  (15%)      random problems, 15% of EACH contest; fixed and shared by every estimator,
                    scored only in 07_evaluate
   val   (15%)      random problems, 15% of each contest; early stopping, HP search, probe layer choice

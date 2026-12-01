@@ -61,7 +61,7 @@ class RunWriter:
             "model_id": cfg["model"]["id"], "model_revision": cfg["model"].get("revision"),
             "config_hash": self.chash, "seed": cfg.get("seed"),
             "train_fraction": cfg.get("train_fraction", 1.0), "role": cfg.get("run_role", "final"),
-            "fold": fold, "split_file": cfg["split_file"], "split_version": cfg.get("split_version"),
+            "fold": fold, "split_file": cfg["split_file"],
             "split_sha256": file_sha256(split_path) if split_path.exists() else None,
             "created": dt.datetime.now().isoformat(timespec="seconds"), "status": "running",
         }
