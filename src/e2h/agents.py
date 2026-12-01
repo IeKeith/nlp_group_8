@@ -25,7 +25,7 @@ import time
 import numpy as np
 import pandas as pd
 
-NORMALISER_VERSION = "1"
+NORMALISER_VERSION = "2"
 
 # ----------------------------------------------------------------------------- answer extraction
 _THINK = re.compile(r"<think>.*?</think>", re.S)
@@ -108,6 +108,8 @@ def normalise(ans: str | None) -> str | None:
     s = re.sub(r"^[a-zA-Z]\s*=\s*", "", s)                               # "x = 5" -> "5"
     s = re.sub(r"\s+", "", s).rstrip(".").lower()
     s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", s)                         # 1,000 -> 1000
+    # mixed number 2\frac{2}{3} means 2 + 2/3 (not 2 * 2/3); same value, explicit form
+    s = re.sub(r"^(-?)(\d+)\\frac\{(\d+)\}\{(\d+)\}$", r"\1(\2+\\frac{\3}{\4})", s)
     return s
 
 
@@ -155,6 +157,54 @@ def _latex_to_expr(s: str) -> str | None:
     return s
 
 
+_MAX_EXPONENT = 1000
+
+
+def _parse(expr: str):
+    """sympy expression from a whitelisted string (see _latex_to_expr); only the names below are known."""
+    import sympy
+    from sympy.parsing.sympy_parser import (implicit_multiplication_application, parse_expr,
+                                            standard_transformations)
+    tr = standard_transformations + (implicit_multiplication_application,)
+    loc = {"sqrt": sympy.sqrt, "pi": sympy.pi, "e": sympy.E, "i": sympy.I, "log": sympy.log,
+           "ln": sympy.log, "sin": sympy.sin, "cos": sympy.cos, "tan": sympy.tan}
+    return parse_expr(expr, local_dict=loc, transformations=tr, evaluate=True)
+
+
+def _exponents_ok(expr: str) -> bool:
+    """False for powers that could take sympy minutes to evaluate (e.g. 9**(9**9) or 2**100000):
+    nested or chained powers, or an exponent larger than _MAX_EXPONENT in absolute value."""
+    i = 0
+    while (j := expr.find("**", i)) != -1:
+        k = j + 2
+        if k < len(expr) and expr[k] in "+-":
+            k += 1
+        if k < len(expr) and expr[k] == "(":
+            depth, end = 0, None
+            for p in range(k, len(expr)):
+                depth += {"(": 1, ")": -1}.get(expr[p], 0)
+                if depth == 0:
+                    end = p + 1
+                    break
+            if end is None:
+                return False
+        else:
+            m = re.match(r"[0-9.]+|[a-z]+", expr[k:])
+            if not m:
+                return False
+            end = k + m.end()
+        op = expr[j + 2:end]
+        if "**" in op or expr[end:end + 2] == "**":
+            return False
+        try:
+            if abs(complex(_parse(op).evalf(15))) > _MAX_EXPONENT:
+                return False
+        except Exception:
+            return False
+        i = end
+    return True
+
+
 def numeric_value(norm: str | None) -> complex | None:
     """Numeric value of a normalised single answer, or None. Only whitelisted symbols are parsed
     (model output is never eval'd as arbitrary code)."""
@@ -163,16 +213,10 @@ def numeric_value(norm: str | None) -> complex | None:
     if re.fullmatch(r"-?\d+(\.\d+)?", norm):
         return complex(float(norm))
     expr = _latex_to_expr(norm)
-    if expr is None:
+    if expr is None or not _exponents_ok(expr):
         return None
     try:
-        import sympy
-        from sympy.parsing.sympy_parser import (implicit_multiplication_application, parse_expr,
-                                                standard_transformations)
-        tr = standard_transformations + (implicit_multiplication_application,)
-        loc = {"sqrt": sympy.sqrt, "pi": sympy.pi, "e": sympy.E, "i": sympy.I, "log": sympy.log,
-               "ln": sympy.log, "sin": sympy.sin, "cos": sympy.cos, "tan": sympy.tan}
-        v = complex(parse_expr(expr, local_dict=loc, transformations=tr, evaluate=True).evalf(30))
+        v = complex(_parse(expr).evalf(30))
         return v if all(math.isfinite(x) for x in (v.real, v.imag)) else None
     except Exception:
         return None
@@ -190,6 +234,25 @@ def _split_top(s: str) -> list[str]:
         else:
             cur += c
     return out + [cur]
+
+
+def _outer_brackets(s: str) -> tuple[str | None, str]:
+    """(kind, inside) for an answer list. kind is "tuple" for (..) or [..], "set" for \\{..\\}, {..} or no
+    brackets, None when the brackets do not form one matching outer pair (e.g. "[1,2)" or "(1,2),(3,4)")."""
+    if s.startswith("\\{") and s.endswith("\\}"):
+        open_, inner, kind = "\\{", s[2:-2], "set"
+    elif s[:1] in ("(", "[", "{"):
+        open_, inner, kind = s[0], s[1:-1], "set" if s[0] == "{" else "tuple"
+        if s[-1:] != {"(": ")", "[": "]", "{": "}"}[open_]:
+            return None, s
+    else:
+        return "set", s
+    depth = 0                                    # the outer pair must enclose everything
+    for ch in inner:
+        depth += 1 if ch in "([{" else -1 if ch in ")]}" else 0
+        if depth < 0:
+            return None, s
+    return (kind, inner) if depth == 0 else (None, s)
 
 
 _UNITS = {"cm", "mm", "m", "km", "in", "inch", "inches", "ft", "feet", "foot", "yd", "yards", "mi", "miles",
@@ -212,14 +275,15 @@ def rule_judge(candidate: str | None, gold: str) -> tuple[bool | None, str]:
     if vc is not None and vg is not None:
         ok = abs(vc - vg) <= 1e-6 * max(1.0, abs(vg))
         return ok, "numeric"
-    # lists: (a,b) ordered, \{a,b\} unordered
-    gp, cp = _split_top(g.strip("()[]\\{}")), _split_top(c.strip("()[]\\{}"))
-    if len(gp) > 1 and len(gp) == len(cp):
+    # lists: (a,b) / [a,b] ordered; \{a,b\} and a bare "a,b" (e.g. "all possible values") unordered
+    (g_kind, g_in), (_, c_in) = _outer_brackets(g), _outer_brackets(c)
+    gp, cp = _split_top(g_in), _split_top(c_in)
+    if g_kind is not None and len(gp) > 1 and len(gp) == len(cp):
         vals_g = [numeric_value(x) for x in gp]
         vals_c = [numeric_value(x) for x in cp]
         if all(v is not None for v in vals_g + vals_c):
             key = lambda v: (round(v.real, 9), round(v.imag, 9))
-            if g.startswith("\\{") or g.startswith("{"):
+            if g_kind == "set":
                 return sorted(map(key, vals_g)) == sorted(map(key, vals_c)), "numeric_set"
             return [key(v) for v in vals_g] == [key(v) for v in vals_c], "numeric_tuple"
     # gold is a plain number and the candidate is "number + unit word" (e.g. 12cm, 45degrees)
