@@ -264,7 +264,7 @@ _UNITS = {"cm", "mm", "m", "km", "in", "inch", "inches", "ft", "feet", "foot", "
 def rule_judge(candidate: str | None, gold: str) -> tuple[bool | None, str]:
     """True / False when the rules are sure, None when an LLM judge must decide.
     Returns (verdict, reason)."""
-    if candidate is None:
+    if candidate is None or (isinstance(candidate, float) and math.isnan(candidate)):   # NaN: missing in a DataFrame
         return False, "no_answer"
     c, g = normalise(candidate), normalise(gold)
     if not c:
