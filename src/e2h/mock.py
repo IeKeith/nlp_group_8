@@ -71,6 +71,8 @@ def write_mock_runs(df: pd.DataFrame, seed: int = 0) -> list:
                         out["raw_output"] = np.where(bad, "I think it is moderately hard", out["pred"].astype(str))
                         if method == "prompting":   # continuous expected rating, never missing
                             out["pred_expected"] = np.clip(pred + rng.normal(0, 0.3, len(pred)), 1, 9)
+                        else:                       # instruct(E): digit-weighted rating in [0, 1]
+                            out["pred_expected"] = np.clip(pred + rng.normal(0, 0.02, len(pred)), 0, 1)
                     _, gpuh, spp, tout = PROFILE[method]
                     tin = (120 if inp == "problem" else 330) + rng.integers(-5, 5)
                     n_test = int((out.eval_split == "test").sum())

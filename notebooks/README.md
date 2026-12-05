@@ -11,7 +11,7 @@ problem + solution}.
 | 03 | `03_extract_hidden_states` | 1 GPU ≥ 20 GB | split | `features/<input>/{last,mean}.npy` (33 layers × 4,096, ≈4.3 GB total) |
 | 04 | `04_linear_probe` | CPU (GPU faster) | features | `runs/probe-*` (+ per-layer predictions) |
 | 05 | `05_finetune_regression` | 1 GPU ≥ 20 GB | split | `runs/finetune-*` (+ LoRA adapter) |
-| 06 | `06_instruction_tune` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (+ LoRA adapter) |
+| 06 | `06_instruction_tune` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (raw text, parsed 0–1 rating, digit-weighted expected rating; + LoRA adapter) |
 | 07 | `07_evaluate` | CPU, minutes | `runs/` only | `results/eval_<time>_<hash>/` |
 | 08 | `08_cost_benefit` | CPU | `runs/` + latest `results/eval_*` | `results/eval_*/cost_benefit/` |
 | 09 | `09_agents` | 1 GPU ≥ 20 GB, **~5–11 h** (estimate) | split | `runs/agents-*` (N blind solver attempts per test problem, judge verdicts, difficulty scores) |
@@ -46,7 +46,9 @@ contest. Within-contest ρ measures the difficulty signal itself. For P+S estima
 `ref:length_problem_solution`, which reaches within-contest ρ = 0.50.
 
 Each metric gets percentile and BCa CIs from the paper-within-contest bootstrap. The paired
-tests for both metrics share one Holm family: 17 planned contrasts × 2 = 34 tests. 08 draws the
+tests for both metrics share one Holm family: 18 planned contrasts × 2 = 36 tests (the 4 methods'
+solution effects, the solution effects of the variants `prompting(E)` and `instruct(E)`, and 12
+method pairs). 08 draws the
 Pareto frontier and label-efficiency curves on within-contest ρ, with overall ρ as the second
 panel. All of these settings live in the `evaluation` block of `configs/experiment.yaml`.
 

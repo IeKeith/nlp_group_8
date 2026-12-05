@@ -129,6 +129,11 @@ methods:
       max_new_tokens: 8
       temperature: null
       top_p: null
+    # Also record the probability-weighted value of the written '0.dd' answer, read digit by digit
+    # from the same greedy pass (e2h.modeling.expected_decimal_rating). Reported as the secondary
+    # variant instruct(E), like prompting(E). The greedy text stays the primary prediction and is
+    # the only thing used for epoch selection.
+    record_expected_rating: true
     unparseable_policy: median
 
   agents:
@@ -187,14 +192,16 @@ evaluation:
     alpha: 0.05
     ci: [percentile, bca]         # percentile = headline, BCa (cluster jackknife) = check
   holm:
-    # one family = every planned contrast x every primary metric (17 contrasts x 2 = 34 tests when all
-    # 8 conditions + prompting(E) exist). Secondary metrics: Holm within each metric, descriptive.
+    # one family = every planned contrast x every primary metric (18 contrasts x 2 = 36 tests when all
+    # 8 conditions + prompting(E) + instruct(E) exist). Secondary metrics: Holm within each metric, descriptive.
     joint_primary_family: true
     label_efficiency_family: separate   # fractions vs prompting/P, x 2 primary metrics, own family
   unparseable_policy: median      # median (keeps n fixed for paired tests) | drop (sensitivity)
   primary_seed: 1234
   variants:
     - {method: prompting, pred_col: pred_expected, name: prompting(E)}
+    # instruct (06): digit-probability-weighted rating; greedy instruct stays the official method
+    - {method: instruct, pred_col: pred_expected, name: instruct(E)}
     # agents (09): pred = log-odds of failure. Variants share its run (and its cost in 08).
     - {method: agents, pred_col: pred_fail, name: agents(fail)}     # same ranks as pred; differs for Pearson
     - {method: agents, pred_col: pred_combo, name: agents(combo)}   # failure, ties broken by disagreement then tokens
