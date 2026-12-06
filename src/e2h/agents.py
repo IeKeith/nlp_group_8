@@ -1,20 +1,18 @@
-"""Blind solve, then judge: the `agents` estimator (notebook 09_agents).
+"""Student agents: the `agents` estimator (notebook 07a_agents).
 
-N solver attempts per problem from the study backbone (sampling, thinking off). The solvers see the
-PROBLEM ONLY. A judge compares each attempt's final answer with the dataset's `answer` field:
-rules first (exact / normalised / numeric match, CPU), then the same backbone as a YES/NO judge,
-only for the pairs the rules cannot settle. The answer key is used by the judge alone.
+1. N student agents (the study backbone, sampled, thinking off) solve each problem on their own. They
+   see the PROBLEM ONLY. A student that runs out of tokens is told "time is up" and must give an answer.
+2. Every final answer is compared with the dataset's `answer`: rules first (exact / numeric match, CPU),
+   then the same backbone as a YES/NO judge, only for the pairs the rules cannot settle.
+3. The CALIBRATION problems (the val split) turn "k of N students were right" into a difficulty on the
+   rating scale. The thresholds are fitted there and then applied, unchanged, to the test problems.
 
-Difficulty scores per problem (all recomputable from extra/attempts.parquet, no GPU):
-    pred        smoothed log-odds of failure  log((N - k + 0.5) / (k + 0.5))   (primary)
-    pred_fail   failure rate 1 - k/N           (same ranks as pred; differs only for Pearson r)
-    pred_agree  1 - share of the most common final answer (needs NO answer key)
-    pred_tokens mean output tokens per attempt
-    pred_combo  failure rate, ties broken by disagreement, then by tokens (strictly lexicographic)
-k = number of attempts judged correct, N = number of attempts.
+Predictions per problem:
+    pred            threshold for k, adjusted for how much the students wrote (primary)
+    pred_threshold  threshold for k only
 
-Nothing in this module uses the contest, the rating or the solution: they never reach the solvers
-or the scores.
+The answer key is used by the judge, the ratings of the calibration problems by the thresholds. The
+contest and the solution never reach the students or the predictions.
 """
 from __future__ import annotations
 
@@ -51,8 +49,8 @@ def _braced(text: str, start: int) -> str | None:
 
 def extract_answer(text: str) -> tuple[str | None, str]:
     """Final answer of one attempt and how it was found: 'boxed' (LAST complete \\boxed{...}),
-    'final_phrase' ("the final answer is ..."), 'last_number', or 'none'. (generate_attempts sets 'truncated' when the cap cut the attempt off
-    before any \\boxed{} answer.)"""
+    'final_phrase' ("the final answer is ..."), 'last_number', or 'none'. (generate_attempts sets 'forced' or
+    'truncated' when the token cap cut the attempt off before any \\boxed{} answer.)"""
     if not text:
         return None, "none"
     t = _THINK.sub("", text)
@@ -296,91 +294,177 @@ def rule_judge(candidate: str | None, gold: str) -> tuple[bool | None, str]:
     return None, "undecided"
 
 
-# ----------------------------------------------------------------------------- scores
-def score_problems(att: pd.DataFrame, n_agents: int, max_new_tokens: int) -> pd.DataFrame:
-    """One row per problem from the attempts table (columns problem_id, correct, norm_answer,
-    tokens_out, hit_max_tokens, answer_source)."""
-    N = n_agents
-    rows = []
-    for pid, g in att.groupby("problem_id", sort=False):
-        k = int(g.correct.sum())
-        n = len(g)
-        assert n == N, f"{pid}: {n} attempts, expected {N}"
-        # missing answers never agree with anything (each counts as its own answer)
-        answers = [a if isinstance(a, str) and a else f"__none{i}" for i, a in enumerate(g.norm_answer)]
-        modal = pd.Series(answers).value_counts().iloc[0] / N
-        fail = 1 - k / N
-        agree = 1 - modal
-        tok = float(g.tokens_out.mean())
-        rows.append({
-            "problem_id": pid, "n_attempts": n, "n_correct": k,
-            "n_parsed": int((~g.answer_source.isin(["none", "truncated"])).sum()),
-            "n_boxed": int((g.answer_source == "boxed").sum()),
-            "n_truncated": int(g.hit_max_tokens.sum()), "modal_share": modal,
-            "mean_tokens_out": tok,
-            "pred": math.log((N - k + 0.5) / (k + 0.5)),
-            "pred_fail": fail, "pred_agree": agree, "pred_tokens": tok,
-            # lexicographic: fail steps are 1/N; the tie-breakers add < 1/N in total
-            "pred_combo": fail + (agree + min(tok / max_new_tokens, 1.0) / (2 * N)) / (2 * N),
-        })
-    return pd.DataFrame(rows)
+# ----------------------------------------------------------------------------- scores and thresholds
+def score_problems(att: pd.DataFrame, n_agents: int) -> pd.DataFrame:
+    """One row per problem from the attempts table: how many students were right, how much they wrote."""
+    sizes = att.groupby("problem_id").size()
+    assert (sizes == n_agents).all(), f"every problem needs {n_agents} attempts"
+    g = att.groupby("problem_id", sort=False)
+    return pd.DataFrame({
+        "n_attempts": g.size(),
+        "n_correct": g.correct.sum().astype(int),
+        "n_forced": g.answer_source.agg(lambda x: int((x == "forced").sum())),
+        "n_no_answer": g.answer_source.agg(lambda x: int(x.isin(["none", "truncated"]).sum())),
+        "n_hit_cap": g.hit_max_tokens.sum().astype(int),
+        "mean_tokens_out": g.tokens_out.mean(),
+    }).reset_index()
 
 
-# ----------------------------------------------------------------------------- generation (GPU)
-def solver_messages(row, cfg) -> list[dict]:
-    from .data import build_chat
-    assert cfg["input"] == "problem", "solvers must see the problem only (the solution contains the answer)"
-    return build_chat(row, cfg, cfg["instruction"])
+def _log_tokens(scores: pd.DataFrame) -> np.ndarray:
+    return np.log(scores.mean_tokens_out.clip(lower=1).to_numpy(float))
+
+
+def fit_thresholds(scores: pd.DataFrame, rating, n_agents: int) -> dict:
+    """Fit on CALIBRATION problems only.
+    table[k]   expected rating when k of N students are right. Isotonic, so more students right never
+               means harder; a tiny slope keeps k as the order inside flat steps.
+    coef       rating ~ c0 + c1 * table[k] + c2 * log(mean tokens written)"""
+    from sklearn.isotonic import IsotonicRegression
+    rating = np.asarray(rating, float)
+    levels = np.arange(n_agents + 1)
+    iso = IsotonicRegression(increasing=False, out_of_bounds="clip").fit(scores.n_correct, rating)
+    table = iso.predict(levels) + 1e-6 * (n_agents - levels)
+    X = np.column_stack([np.ones(len(scores)), table[scores.n_correct], _log_tokens(scores)])
+    coef, *_ = np.linalg.lstsq(X, rating, rcond=None)
+    return {"n_agents": int(n_agents), "n_calibration": int(len(scores)),
+            "table": [float(v) for v in table], "coef": [float(v) for v in coef]}
+
+
+def apply_thresholds(scores: pd.DataFrame, th: dict) -> pd.DataFrame:
+    """Adds pred_threshold and pred. Uses no ratings."""
+    t = np.asarray(th["table"])[scores.n_correct]
+    c0, c1, c2 = th["coef"]
+    return scores.assign(pred_threshold=t, pred=c0 + c1 * t + c2 * _log_tokens(scores))
+
+
+def cross_validate_thresholds(scores: pd.DataFrame, rating, n_agents: int, k: int = 5, seed: int = 0) -> pd.DataFrame:
+    """Out-of-fold predictions on the calibration problems: an honest preview that never touches test."""
+    rating = np.asarray(rating, float)
+    fold = np.random.default_rng(seed).permutation(len(scores)) % k
+    parts = []
+    for f in range(k):
+        th = fit_thresholds(scores[fold != f], rating[fold != f], n_agents)
+        parts.append(apply_thresholds(scores[fold == f], th))
+    return pd.concat(parts).loc[scores.index]
+
+
+# ----------------------------------------------------------------------------- students (GPU)
+def _is_oom(e: BaseException) -> bool:
+    return type(e).__name__ == "OutOfMemoryError" or "out of memory" in str(e).lower()
+
+
+def _solve_batch(model, tok, enc, cfg, seed: int, log) -> list:
+    """Token ids written by each student: one list of N sequences per problem. If the GPU runs out of
+    memory the problems are split in half and tried again."""
+    import torch
+    from .modeling import _pad_left
+    N = int(cfg["n_agents"])
+    dec = {k: v for k, v in cfg["decoding"].items() if v is not None}
+    eos = _eos_ids(tok)
+    oom = False
+    try:
+        ids, att = _pad_left(enc, tok.pad_token_id)
+        torch.manual_seed(seed)
+        with torch.no_grad():
+            out = model.generate(input_ids=ids.to(model.device), attention_mask=att.to(model.device),
+                                 pad_token_id=tok.pad_token_id, eos_token_id=eos, num_return_sequences=N, **dec)
+        new = out[:, ids.shape[1]:].tolist()
+    except RuntimeError as e:
+        if not _is_oom(e) or len(enc) == 1:
+            raise
+        oom = True
+    if oom:                                   # outside the except block, so the failed tensors are freed
+        torch.cuda.empty_cache()
+        h = len(enc) // 2
+        log(f"  out of GPU memory with {len(enc)} problems: retrying as {h} + {len(enc) - h}")
+        return (_solve_batch(model, tok, enc[:h], cfg, seed, log)
+                + _solve_batch(model, tok, enc[h:], cfg, seed + 1, log))
+    stop = set(eos)
+    seqs = [next((s[:i] for i, t in enumerate(s) if t in stop), s) for s in new]
+    return [seqs[j * N:(j + 1) * N] for j in range(len(enc))]
+
+
+def _eos_ids(tok) -> list[int]:
+    vocab = tok.get_vocab()
+    return sorted({tok.eos_token_id, tok.pad_token_id}
+                  | {vocab[t] for t in ("<|im_end|>", "<|endoftext|>") if t in vocab})
+
+
+def _force_answers(model, tok, prefixes: list, cfg, log=print) -> list[tuple[str | None, int]]:
+    """'Time is up': continue each unfinished attempt from an open \\boxed{ and read what the student
+    puts inside. Greedy. Returns (answer or None, tokens written) per prefix."""
+    import torch
+    from .modeling import _pad_left
+    fc = cfg["forced_answer"]
+    tail = tok(fc["text"], add_special_tokens=False)["input_ids"]
+    out, i, size = [], 0, int(fc["batch_size"])
+    while i < len(prefixes):
+        chunk = [p + tail for p in prefixes[i:i + size]]
+        oom = False
+        try:
+            ids, att = _pad_left(chunk, tok.pad_token_id)
+            with torch.no_grad():
+                gen = model.generate(input_ids=ids.to(model.device), attention_mask=att.to(model.device),
+                                     pad_token_id=tok.pad_token_id, eos_token_id=_eos_ids(tok), do_sample=False,
+                                     max_new_tokens=int(fc["max_new_tokens"]))
+            new = gen[:, ids.shape[1]:]
+        except RuntimeError as e:
+            if not _is_oom(e) or size == 1:
+                raise
+            oom = True
+        if oom:
+            torch.cuda.empty_cache()
+            size = max(1, size // 2)
+            log(f"  out of GPU memory while forcing answers: batch size now {size}")
+            continue
+        for seq in new:
+            ans = _braced(tok.decode(seq, skip_special_tokens=True), 0)
+            out.append((ans.strip() if ans and ans.strip() else None, int((seq != tok.pad_token_id).sum())))
+        i += len(chunk)
+    return out
 
 
 def generate_attempts(model, tok, rows: pd.DataFrame, cfg, problems_per_batch: int,
                       cost=None, phase: str | None = None, seed_base: int = 0, log=print,
                       on_batch=None) -> pd.DataFrame:
-    """N sampled attempts per problem (num_return_sequences = N), `problems_per_batch` problems per
-    generate() call, i.e. problems_per_batch * N sequences. Rows should be pre-sorted (longest
-    first: worst-case memory shows up in the first batch and padding is reduced)."""
-    import torch
-    from .modeling import _pad_left, _sync, encode_with_truncation
-    N = int(cfg["n_agents"])
-    dec = {k: v for k, v in cfg["decoding"].items() if v is not None}
-    max_new = int(dec["max_new_tokens"])
-    eos = sorted({tok.eos_token_id, tok.pad_token_id} | set(
-        tok.convert_tokens_to_ids([t for t in ("<|im_end|>", "<|endoftext|>") if t in tok.get_vocab()])))
-    instr = cfg["instruction"]
+    """N students per problem, `problems_per_batch` problems at a time (x N sequences). Rows should be
+    sorted longest first, so the worst-case memory shows up in the first batch."""
+    from .modeling import _sync, encode_with_truncation
+    assert cfg["input"] == "problem", "students must see the problem only (the solution contains the answer)"
+    N, cap = int(cfg["n_agents"]), int(cfg["decoding"]["max_new_tokens"])
     recs = []
     for b in range(0, len(rows), problems_per_batch):
         chunk = rows.iloc[b:b + problems_per_batch]
-        enc = [encode_with_truncation(tok, r, cfg, instr) for _, r in chunk.iterrows()]
-        ids, att = _pad_left([e[0] for e in enc], tok.pad_token_id)
-        ids, att = ids.to(model.device), att.to(model.device)
-        batch_seed = seed_base + b
-        torch.manual_seed(batch_seed)
+        enc = [encode_with_truncation(tok, r, cfg, cfg["instruction"]) for _, r in chunk.iterrows()]
         _sync(); t0 = time.perf_counter()
-        with torch.no_grad():
-            out = model.generate(input_ids=ids, attention_mask=att, pad_token_id=tok.pad_token_id,
-                                 eos_token_id=eos, num_return_sequences=N, **dec)
-        _sync(); dt = time.perf_counter() - t0
-        new = out[:, ids.shape[1]:]
-        for j, (_, r) in enumerate(chunk.iterrows()):
-            for a in range(N):
-                seq = new[j * N + a]
-                n_out = int((~torch.isin(seq, torch.tensor(eos, device=seq.device))).sum())
-                hit = n_out >= max_new
+        seqs = _solve_batch(model, tok, [e[0] for e in enc], cfg, seed_base + b, log)
+        batch, unfinished = [], []
+        for (_, r), e, students in zip(chunk.iterrows(), enc, seqs):
+            for a, seq in enumerate(students):
                 text = tok.decode(seq, skip_special_tokens=True)
                 ans, src = extract_answer(text)
-                if hit and src != "boxed":
-                    # cut off mid-reasoning: a stray last number is not a final answer -> counted wrong
+                hit = len(seq) >= cap
+                if hit and src != "boxed":          # a stray last number is not a final answer
                     ans, src = None, "truncated"
-                recs.append({"problem_id": r["problem_id"], "attempt": a, "batch_seed": batch_seed,
-                             "raw_output": text, "extracted_answer": ans, "answer_source": src,
-                             "norm_answer": normalise(ans), "tokens_in": len(enc[j][0]),
-                             "input_truncated": enc[j][1], "tokens_out": n_out, "hit_max_tokens": hit,
-                             "latency_s": dt / (len(chunk) * N)})
-                if cost is not None and phase:
-                    cost.add_tokens(phase, len(enc[j][0]), n_out)   # prompt is re-encoded for every attempt
-        done = min(b + problems_per_batch, len(rows))
-        log(f"  solved {done}/{len(rows)} problems | batch {dt:.0f}s | "
-            f"{int(sum(x['tokens_out'] for x in recs[-len(chunk) * N:])) / max(dt, 1e-9):.0f} tok/s")
+                    unfinished.append((len(batch), e[0] + seq))
+                batch.append({"problem_id": r["problem_id"], "attempt": a, "batch_seed": seed_base + b,
+                              "raw_output": text, "extracted_answer": ans, "answer_source": src,
+                              "tokens_in": len(e[0]), "input_truncated": e[1], "tokens_out": len(seq),
+                              "tokens_forced": 0, "hit_max_tokens": hit})
+        if unfinished and cfg["forced_answer"]["enabled"]:
+            for (i, _), (ans, n) in zip(unfinished, _force_answers(model, tok, [p for _, p in unfinished], cfg, log)):
+                batch[i]["tokens_forced"] = n
+                if ans is not None:
+                    batch[i].update(extracted_answer=ans, answer_source="forced")
+        _sync(); dt = time.perf_counter() - t0
+        for x in batch:
+            x["norm_answer"] = normalise(x["extracted_answer"])
+            x["latency_s"] = dt / len(batch)
+            if cost is not None and phase:
+                cost.add_tokens(phase, x["tokens_in"], x["tokens_out"] + x["tokens_forced"])
+        recs += batch
+        log(f"  solved {min(b + problems_per_batch, len(rows))}/{len(rows)} problems | batch {dt:.0f}s | "
+            f"{sum(x['tokens_out'] for x in batch) / max(dt, 1e-9):.0f} tok/s | time ran out for {len(unfinished)}/{len(batch)}")
         if on_batch is not None:
             on_batch(pd.DataFrame(recs))
     return pd.DataFrame(recs)

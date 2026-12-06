@@ -10,30 +10,28 @@ problem + solution}.
 | 02 | `02_prompting` | 1 GPU ≥ 20 GB | split | `runs/prompting-*` (raw text, parsed 1–9 rating, expected rating) |
 | 03 | `03_extract_hidden_states` | 1 GPU ≥ 20 GB | split | `features/<input>/{last,mean}.npy` (33 layers × 4,096, ≈4.3 GB total) |
 | 04 | `04_linear_probe` | CPU (GPU faster) | features | `runs/probe-*` (+ per-layer predictions) |
-| 05 | `05_finetune_regression` | 1 GPU ≥ 20 GB | split | `runs/finetune-*` (+ LoRA adapter) |
-| 06 | `06_instruction_tune` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (+ LoRA adapter) |
-| 07 | `07_evaluate` | CPU, minutes | `runs/` only | `results/eval_<time>_<hash>/` |
-| 08 | `08_cost_benefit` | CPU | `runs/` + latest `results/eval_*` | `results/eval_*/cost_benefit/` |
-| 09 | `09_agents` | 1 GPU ≥ 20 GB, **~5–11 h** (estimate) | split | `runs/agents-*` (N blind solver attempts per test problem, judge verdicts, difficulty scores) |
+| 05a | `05a_finetune_regression_main` | 1 GPU ≥ 20 GB | split | `runs/finetune-*` (+ LoRA adapter) |
+| 05b | `05b_finetune_regression_label_efficiency` | 1 GPU ≥ 20 GB | split | `runs/finetune-*` (+ LoRA adapter) |
+| 06a | `06a_instruction_tune_main` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (+ LoRA adapter) |
+| 06b | `06b_instruction_tune_label_efficiency` | 1 GPU ≥ 20 GB | split | `runs/instruct-*` (+ LoRA adapter) |
+| 07a | `07a_agents` | 1 GPU ≥ 20 GB, **~15 h** (estimate) | split | `runs/agents-*` (10 student attempts per problem, grades, thresholds, difficulty predictions) |
+| 07b | `07b_agents_remaining70` | 1 GPU ≥ 20 GB | split + 07a benchmark | `runs/agents-*` (same benchmark on the remaining 70%) |
+| 08 | `08_evaluate` | CPU, minutes | `runs/` only | `results/eval_<time>_<hash>/` |
+| 09 | `09_cost_benefit` | CPU | `runs/` + latest `results/eval_*` | `results/eval_*/cost_benefit/` |
 
-**Extra estimator: agents (09, blind solve, then judge).** N = 8 sampled attempts per test problem
-from the same backbone see the **problem only**. A judge (rules, then the backbone as a YES/NO judge for
-the pairs the rules cannot settle) compares each final answer with the dataset's `answer`. The
-prediction is the smoothed log-odds of failure, log((N − k + 0.5)/(k + 0.5)) with k correct attempts.
-The variants are `agents(fail)` (1 − k/N), `agents(combo)` (failure rate, ties broken by disagreement
-and then tokens) and `agents(agree)` (answer disagreement only, which needs no answer key). It is
-zero-shot, with 0 trainable parameters, test-only and no CV. In the label-efficiency plot it is a flat band.
-* It is **one** condition, `agents/P`. Showing the solution to the solvers would give the answer away.
-  The judge uses the answer key, which no other `/P` condition sees, so say this in the paper.
-* It is not in the joint co-primary Holm family. 07 (section 6b) tests it against
-  `evaluation.agents_baselines` in its own exploratory family (`agents_paired.csv`), so it changes no
-  existing p-value.
-* `extra/attempts.parquet` keeps every attempt (raw text, extracted answer, rule and LLM verdicts).
-  Section 5 of 09 re-scores a finished run on CPU into a new run that inherits its cost.
-* Run the smoke test first (`SMOKE = True`). Then run it headless, like 05/06:
-  `nohup jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=finetune notebooks/09_agents.ipynb > logs_09.txt 2>&1 &`.
-  If it is killed, set `RESUME_FROM` to the unfinished run folder. Finished problems and their GPU
-  time are carried over.
+**Extra estimator: student agents (07a).** Ten students (sampled attempts from the same backbone) solve each
+problem on their own and see the **problem only**. A student that hits the token cap must give an answer.
+Rules, then the backbone as a YES/NO judge, compare each answer with the dataset's `answer`. The 596 **val**
+problems (15% of every contest) turn "k of 10 students were right" into a difficulty. Those thresholds are
+then applied to the 596 **test** problems. `agents/P` also adjusts for how much the students wrote;
+`agents(threshold)/P` uses the thresholds only.
+* The judge uses the answer key, which no other `/P` condition sees, and the thresholds use 596 rated
+  problems. Say both in the paper.
+* It is not in the joint co-primary Holm family. 08 (section 6b) tests it against
+  `evaluation.agents_baselines` in its own exploratory family (`agents_paired.csv`).
+* **To run it:** open the notebook with the **Python (finetune)** kernel and press *Run All*. Set
+  `SMOKE = True` first for a test of a few minutes. If a run is killed, set `RESUME_FROM` to its folder. To
+  change the grading or thresholds later without the GPU, set `RESCORE_FROM` to a finished run.
 
 **Two co-primary metrics.** Results are reported on both:
 * **overall ρ**: Spearman over all 596 test problems, the proposal's metric.
@@ -46,7 +44,7 @@ contest. Within-contest ρ measures the difficulty signal itself. For P+S estima
 `ref:length_problem_solution`, which reaches within-contest ρ = 0.50.
 
 Each metric gets percentile and BCa CIs from the paper-within-contest bootstrap. The paired
-tests for both metrics share one Holm family: 17 planned contrasts × 2 = 34 tests. 08 draws the
+tests for both metrics share one Holm family: 17 planned contrasts × 2 = 34 tests. 09 draws the
 Pareto frontier and label-efficiency curves on within-contest ρ, with overall ρ as the second
 panel. All of these settings live in the `evaluation` block of `configs/experiment.yaml`.
 
@@ -54,12 +52,12 @@ panel. All of these settings live in the `evaluation` block of `configs/experime
 * Every notebook reads `data/splits/split.parquet`: a random 70/15/15 train/val/test split,
   stratified by contest, of the data as released (no deduplication), with 5 CV folds over train + val
   and nested label-efficiency subsets (10/25/50/100% of train). Every run records the split's SHA-256,
-  and 07 ignores runs made with a different split.
-* Generation, extraction and training happen only in 02–06 and 09. Each run is a new folder under `runs/`:
+  and 08 ignores runs made with a different split.
+* Generation, extraction and training happen only in 02–07. Each run is a new folder under `runs/`:
   `config.yaml` (the resolved config), `meta.json`, `predictions.parquet` and `cost.json`, made
   read-only once finished. To redo something, make a new run. Never edit an old one.
-* 07 and 08 only read. Change metrics, bootstrap settings or the unparseable policy in the
-  `evaluation` block of `configs/experiment.yaml`, or per run in 07's `EVAL_OVERRIDES`, then
+* 08 and 09 only read. Change metrics, bootstrap settings or the unparseable policy in the
+  `evaluation` block of `configs/experiment.yaml`, or per run in 08's `EVAL_OVERRIDES`, then
   re-run. The saved predictions stay fixed.
 * All hyperparameters live in `configs/experiment.yaml` (`shared` + `methods.<name>`). Per-run
   tweaks go in each notebook's `OVERRIDES` cell. `config.py` refuses any model other than
@@ -69,10 +67,10 @@ panel. All of these settings live in the `evaluation` block of `configs/experime
 **Smoke testing without the real model.** Set `SMOKE = True` and `SMOKE_MODEL` to a tiny checkpoint
 with the same architecture (`tiny-random/qwen3.8`, 18 MB), and override
 `"model": {"quantization": "none", "dtype": "float32"}` on CPU. Use `OVERRIDES = {"output_root": "runs_test", ...}` so smoke runs never mix with real
-ones; smoke runs also get `run_role: smoke`, which 07 excludes.
+ones; smoke runs also get `run_role: smoke`, which 08 excludes.
 
-**Testing evaluation before any GPU run.** In 07 set `RUNS_DIR_NAME = "runs_mock"`,
-`INCLUDE_MOCK = True` and `MAKE_MOCK = True`. In 08 set `INCLUDE_MOCK = True`. This writes synthetic predictions to `runs_mock/`, and results get a `_MOCK`
+**Testing evaluation before any GPU run.** In 08 set `RUNS_DIR_NAME = "runs_mock"`,
+`INCLUDE_MOCK = True` and `MAKE_MOCK = True`. In 09 set `INCLUDE_MOCK = True`. This writes synthetic predictions to `runs_mock/`, and results get a `_MOCK`
 suffix.
 
 **Backbone and hardware.** The GPU budget is one 24 GB slice (MIG) of an RTX PRO 6000 Blackwell.
@@ -99,7 +97,7 @@ server. Things to check once, from a JupyterLab **Terminal** on the cluster:
    `export HF_HOME=/path/with/space/hf_cache` (also put it in `~/.bashrc`).
 4. Long runs (05/06 train for hours) should not depend on the browser tab staying open. Run them
    headless from the terminal so an idle-culled or closed browser session does not kill them, e.g.
-   `nohup jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=finetune notebooks/05_finetune_regression.ipynb > logs_05.txt 2>&1 &`
+   `nohup jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=finetune notebooks/05a_finetune_regression_main.ipynb > logs_05.txt 2>&1 &`
    Each run is written to `runs/` only when it finishes, so a killed session loses only the run in progress.
 5. The group server may be shared with teammates: two people training at once on one 24 GB slice
    will run out of memory. Agree who runs what.

@@ -1,4 +1,4 @@
-"""Metrics, bootstrap and paired tests used by 07_evaluate.
+"""Metrics, bootstrap and paired tests used by 08_evaluate.
 
 Every metric is a function  f(y, p, ctx) -> float  where y = gold ratings, p = predictions and ctx is
 a dict of aligned arrays ("contest", "length", ...). Any new metric with that signature can be

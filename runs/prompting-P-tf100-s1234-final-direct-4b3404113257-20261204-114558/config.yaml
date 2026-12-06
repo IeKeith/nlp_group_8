@@ -1,0 +1,52 @@
+model:
+  id: Qwen/Qwen3.5-9B
+  revision: null
+  n_layers: 32
+  hidden_size: 4096
+  dtype: bfloat16
+  quantization: 4bit
+  attn_implementation: sdpa
+  enable_thinking: false
+input: problem
+include_contest_in_input: false
+train_fraction: 1.0
+seed: 1234
+split_file: data/splits/split.parquet
+max_length: 1024
+inference_batch_size: 8
+hardware:
+  gpu_hour_usd: 2.5
+output_root: runs
+run_role: final
+prompt:
+  system: You are an experienced mathematics competition coach. You judge how hard
+    competition problems are for the students who sit them.
+  problem_only: 'Problem:
+
+    {problem}'
+  problem_solution: 'Problem:
+
+    {problem}
+
+
+    Official solution:
+
+    {solution}'
+scale_min: 1
+scale_max: 9
+instruction: Rate the difficulty of this problem for the contestants who attempt it,
+  on a scale from {scale_min} (very easy) to {scale_max} (extremely hard). Reply with
+  the number only.
+decoding:
+  do_sample: false
+  max_new_tokens: 8
+  temperature: null
+  top_p: null
+record_expected_rating: true
+unparseable_policy: median
+method: prompting
+strategy: direct
+eval_splits:
+- test
+- val
+- train

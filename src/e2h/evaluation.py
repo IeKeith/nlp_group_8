@@ -1,4 +1,4 @@
-"""Run selection and assembly for 07_evaluate / 08_cost_benefit. Reads run folders only."""
+"""Run selection and assembly for 08_evaluate / 09_cost_benefit. Reads run folders only."""
 from __future__ import annotations
 
 import warnings
@@ -17,17 +17,22 @@ METHOD_ORDER = ["prompting", "probe", "finetune", "instruct"]
 
 
 def condition_label(method: str, input_: str, train_fraction: float = 1.0, reference: str | None = None,
-                    variant: str | None = None) -> str:
+                    variant: str | None = None, strategy: str | None = None,
+                    main_strategy: str | None = None) -> str:
     if isinstance(reference, str) and reference:   # NaN (missing reference) is truthy, so test the type
         return f"ref:{reference}"
-    lab = f"{variant or method}/{'P' if input_ == 'problem' else 'P+S'}"
+    # prompting: only the main strategy (evaluation.prompting_main_strategy) is plain prompting/...;
+    # every other strategy gets its name in brackets, e.g. prompting[cot_zero]/P or prompting(E)[cot_zero]/P
+    tag = f"[{strategy}]" if (method == "prompting" and isinstance(main_strategy, str) and main_strategy
+                                and isinstance(strategy, str) and strategy and strategy != main_strategy) else ""
+    lab = f"{variant or method}{tag}/{'P' if input_ == 'problem' else 'P+S'}"
     if train_fraction and float(train_fraction) < 1.0:
         lab += f"@{int(round(float(train_fraction) * 100))}%"
     return lab
 
 
 def select_runs(runs_dir, split_file, roles=("final",), primary_seed: int | None = None,
-                include_mock: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+                include_mock: bool = False, main_strategy: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Complete runs of the given roles made with the CURRENT split file.
     Returns (selected, excluded-with-reason). With several runs for the same condition, fraction,
     fold and seed, the most recent is kept (older ones are listed as superseded)."""
@@ -36,8 +41,12 @@ def select_runs(runs_dir, split_file, roles=("final",), primary_seed: int | None
         return runs, runs
     sha = file_sha256(ROOT / split_file)
     runs["reference"] = runs.get("reference", pd.Series([None] * len(runs))).where(lambda s: s.notna(), None)
-    runs["label"] = [condition_label(m, i, f, r) for m, i, f, r in
-                     zip(runs.method, runs.input, runs.train_fraction, runs.reference)]
+    if main_strategy is None:      # which prompting strategy is plain prompting/... (see condition_label)
+        from .config import load_eval_config
+        main_strategy = load_eval_config().get("prompting_main_strategy")
+    strat = runs["strategy"] if "strategy" in runs else pd.Series([None] * len(runs), index=runs.index)
+    runs["label"] = [condition_label(m, i, f, r, strategy=s, main_strategy=main_strategy) for m, i, f, r, s in
+                     zip(runs.method, runs.input, runs.train_fraction, runs.reference, strat)]
     reason = pd.Series("", index=runs.index)
     reason[~runs.role.isin(roles)] = "role " + runs.role
     reason[(runs.split_sha256 != sha) & (reason == "")] = "different split file"

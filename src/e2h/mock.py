@@ -1,4 +1,4 @@
-"""MOCK predictions for testing 07_evaluate / 08_cost_benefit on CPU before any GPU run exists.
+"""MOCK predictions for testing 08_evaluate / 09_cost_benefit on CPU before any GPU run exists.
 
 Writes to runs_mock/ (never to runs/) and every meta.json carries "mock": true. The numbers are
 synthetic: rating + contest-level noise + item noise, with an invented cost profile. They exist to
@@ -88,30 +88,31 @@ def write_mock_runs(df: pd.DataFrame, seed: int = 0) -> list:
 
 
 def write_mock_agents_run(df: pd.DataFrame, rng) -> object:
-    """One synthetic 09_agents run (problem only, test only): binomial solves out of N with a pass
-    probability that falls with the rating, so it shows the ceiling / floor ties of the real method."""
-    from .agents import score_problems
+    """One synthetic 07a_agents run: students solve with a probability that falls with the rating, the
+    thresholds are fitted on val and applied to test, as in the real notebook."""
+    from .agents import apply_thresholds, fit_thresholds, score_problems
     cfg = load_config("agents", {"input": "problem"})
     N, cap = int(cfg["n_agents"]), int(cfg["decoding"]["max_new_tokens"])
     w = RunWriter(cfg, "agents", runs_root=MOCK_ROOT, tag=f"mock{rng.integers(1e6)}")
-    sub = df[df.split == "test"]
-    p_solve = 1 / (1 + np.exp((sub["rating"].to_numpy() - 0.55) / 0.08 + rng.normal(0, 0.8, len(sub))))
-    att = []
-    for pid, p in zip(sub.problem_id, p_solve):
-        for a in range(N):
-            ok = rng.random() < p
-            att.append({"problem_id": pid, "attempt": a, "correct": ok,
-                        "norm_answer": "42" if ok else str(rng.integers(0, 4)),
-                        "tokens_out": int(min(cap, rng.normal(400 + 500 * (1 - p), 120))),
-                        "hit_max_tokens": False, "answer_source": "boxed"})
-    att = pd.DataFrame(att)
-    att["tokens_out"] = att.tokens_out.clip(lower=20)
-    out = score_problems(att, N, cap).assign(eval_split="test", parse_ok=True)
-    n = len(sub)
-    tok_out = float(att.tokens_out.sum() / n)
+    rating = df.set_index("problem_id")["rating"]
+
+    def students(split):
+        sub = df[df.split == split]
+        p = 1 / (1 + np.exp((sub["rating"].to_numpy() - 0.55) / 0.08 + rng.normal(0, 0.8, len(sub))))
+        att = pd.DataFrame({"problem_id": np.repeat(sub.problem_id.to_numpy(), N),
+                            "correct": rng.random(len(sub) * N) < np.repeat(p, N),
+                            "tokens_out": np.clip(rng.normal(600 + 900 * (1 - np.repeat(p, N)), 250), 20, cap),
+                            "hit_max_tokens": False, "answer_source": "boxed"})
+        return score_problems(att, N)
+
+    cal, test = students("val"), students("test")
+    th = fit_thresholds(cal, cal.problem_id.map(rating), N)
+    out = apply_thresholds(test, th).assign(eval_split="test", parse_ok=True)
+    s_per, n = 45.0, len(test)
     cost = {"gpu_name": "MOCK", "n_gpus": 1, "gpu_hour_usd": 2.5, "inference_batch_size": 8,
-            "one_off_gpu_hours": 0.0, "per_problem_gpu_hours_total": 40.0 * n / 3600,
-            "infer_s_per_problem": 40.0, "tokens_in_per_problem": 200.0 * N,
-            "tokens_out_per_problem": tok_out, "peak_mem_gb": 60.0, "trainable_params": 0}
-    cost["total_gpu_hours"] = cost["per_problem_gpu_hours_total"]
+            "one_off_gpu_hours": s_per * len(cal) / 3600, "per_problem_gpu_hours_total": s_per * n / 3600,
+            "infer_s_per_problem": s_per, "tokens_in_per_problem": 200.0 * N,
+            "tokens_out_per_problem": float(test.mean_tokens_out.mean() * N), "peak_mem_gb": 18.0,
+            "trainable_params": len(th["table"]) + len(th["coef"])}
+    cost["total_gpu_hours"] = cost["one_off_gpu_hours"] + cost["per_problem_gpu_hours_total"]
     return w.finalize(out, cost, extra_meta={"mock": True, "answer_key_used": True, "n_agents": N})

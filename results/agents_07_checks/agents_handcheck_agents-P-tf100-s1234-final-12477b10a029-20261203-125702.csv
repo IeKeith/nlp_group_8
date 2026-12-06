@@ -1,0 +1,51 @@
+problem_id,answer,extracted_answer,answer_source,rule_reason,judged_by,correct
+AMC10-2020-10B-19,2,158A00A4AA0,forced,undecided,llm,False
+HMMT-Feb-2016-Feb-geo-01,"2,6",2,forced,undecided,llm,False
+HMMT-Feb-2021-Feb-comb-02,116,100a+b,forced,undecided,llm,False
+HMMT-Feb-2024-Feb-team-05,Yes,No,forced,undecided,llm,False
+AMC12-2005-12A-20,2^{2005},2^{2004},forced,undecided,llm,False
+HMMT-Feb-2011-Feb-gen-02,2^{n-1},1,forced,undecided,llm,False
+HMMT-Feb-2019-Feb-guts-13,\frac{2^{1009}}{2^{1009}+1009},2^{1009}/(2^{1009}+1009),forced,undecided,llm,True
+HMMT-Nov-2019-Nov-guts-22,9\left(10^{2019}-9^{2019}\right),9 \times 10^{2019} - 9^{2020},forced,undecided,llm,False
+HMMT-Nov-2023-Nov-gen-07,"(12,3,4),(6,5.4,7.6)","(6, \frac{27}{5}, \frac{38}{5}), (12, 3, 4)",boxed,undecided,llm,True
+AMC8-2008-8-06,3:5,3,forced,undecided,llm,False
+AIME-2021-I-01,97,16+81=97,forced,undecided,llm,True
+HMMT-Feb-2016-Feb-geo-08,2+4 \ln (2),4,forced,undecided,llm,False
+HMMT-Feb-2022-Feb-geo-05,36104,100a+b,forced,undecided,llm,False
+HMMT-Nov-2022-Nov-thm-06,"2 \sqrt{2}, 4+2 \sqrt{2}",16,forced,undecided,llm,False
+HMMT-Feb-2016-Feb-geo-08,2+4 \ln (2),4,forced,undecided,llm,False
+HMMT-Feb-2013-Feb-team-05,2013^{4025},2013^{2013},forced,undecided,llm,False
+HMMT-Feb-2011-Feb-gen-08,"-3,2,5",5,forced,undecided,llm,False
+AMC10-2019-10B-16,2:3,1,forced,undecided,llm,False
+HMMT-Feb-2021-Feb-geo-04,90011,100a+b,forced,undecided,llm,False
+HMMT-Nov-2019-Nov-guts-27,"1346,2016,2019",1,forced,undecided,llm,False
+HMMT-Feb-2018-Feb-comb-07,1009 ! \cdot 1010 !,2018,forced,undecided,llm,False
+HMMT-Feb-2012-Feb-guts-04,4 \cdot 3^{2011},2^{2012},forced,undecided,llm,False
+HMMT-Feb-2014-Feb-guts-32,"(1,2),(4,2),\left(\frac{5}{2}, 2 \pm \frac{3}{2} i\right)","(\frac{5}{2} + \frac{5\sqrt{5}}{2}i, 2 + 2i)",forced,undecided,llm,False
+AMC12-2010-12A-18,1698,12870 - 1080 = 11790,forced,undecided,llm,False
+HMMT-Feb-2011-Feb-gen-18,2011^{2009} \cdot\left(1005^{2011}-1004^{2011}\right),0,forced,undecided,llm,False
+AMC10-2007-10B-18,1+\sqrt{2},1+\sqrt{2},boxed,exact,rules,True
+AMC10-2021-Nov-10A-08,1,1,boxed,exact,rules,True
+AMC10-2013-10A-20,2 - \sqrt2 + \frac{\pi}{4},1 + \frac{\pi}{4},forced,numeric,rules,False
+AMC10-2021-Nov-10A-21,16,16,boxed,exact,rules,True
+AMC12-2012-12B-13,\frac{31}{36},\frac{31}{36},boxed,exact,rules,True
+HMMT-Feb-2022-Feb-guts-36,8097,100,forced,numeric,rules,False
+HMMT-Feb-2014-Feb-guts-23,\frac{8825}{201},50/201 + 100 * (1 - 151/268),forced,numeric,rules,True
+AMC8-1999-8-11,24,24,boxed,exact,rules,True
+AMC8-2012-8-22,7,4,forced,numeric,rules,False
+AMC10-2005-10A-02,0,0,boxed,exact,rules,True
+HMMT-Feb-2018-Feb-guts-14,\frac{7}{25},7/25,forced,numeric,rules,True
+AMC10-2019-10A-14,19,10,forced,numeric,rules,False
+HMMT-Nov-2009-Nov-guts-02,32,32,boxed,exact,rules,True
+HMMT-Feb-2015-Feb-guts-34,1.813759629294 \cdot 10^{12},2.5 \cdot 10^7,forced,numeric,rules,False
+AMC10-2010-10B-07,32,32,boxed,exact,rules,True
+HMMT-Nov-2019-Nov-thm-01,11,11,boxed,exact,rules,True
+HMMT-Feb-2024-Feb-alg-07,48,120,forced,numeric,rules,False
+HMMT-Feb-2013-Feb-guts-03,6,8,forced,numeric,rules,False
+AMC10-2010-10B-25,315,315,forced,exact,rules,True
+AMC10-2013-10B-06,24.75,24.75,boxed,exact,rules,True
+HMMT-Feb-2015-Feb-geo-09,\frac{4}{7},1,forced,numeric,rules,False
+HMMT-Feb-2015-Feb-guts-34,1.813759629294 \cdot 10^{12},6 \cdot 10^6,forced,numeric,rules,False
+AMC10-2018-10A-13,\frac{15}{8},2.5,forced,numeric,rules,False
+AMC8-2013-8-10,330,330,boxed,exact,rules,True
+HMMT-Feb-2018-Feb-comb-10,49998,50000,forced,numeric,rules,False

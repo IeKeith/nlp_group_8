@@ -1,0 +1,40 @@
+{
+  "run_id": "agents-P-tf100-s1234-final-12477b10a029-20261203-125702",
+  "method": "agents",
+  "input": "problem",
+  "condition": "agents/P",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "model_revision": null,
+  "config_hash": "12477b10a029",
+  "seed": 1234,
+  "train_fraction": 1.0,
+  "role": "final",
+  "fold": null,
+  "split_file": "data/splits/split.parquet",
+  "split_sha256": "202c1ac0f4384043d0946f0b58b67953b0c2731d73c13a580ff141085d77cab0",
+  "created": "2026-12-03T12:57:02",
+  "status": "complete",
+  "resumed_from": "agents-P-tf100-s1234-final-12477b10a029-20261203-062048",
+  "answer_key_used": true,
+  "n_agents": 10,
+  "n_calibration_labels": 596,
+  "normaliser_version": "2",
+  "attempt_accuracy": 0.501006711409396,
+  "cap_rate": 0.6154362416107383,
+  "forced_rate": 0.6142617449664429,
+  "no_answer_rate": 0.0010067114093959733,
+  "llm_judged_share": 0.040771812080536915,
+  "calibration_preview": {
+    "thresholds + answer length": {
+      "overall_rho": 0.6314283353589222,
+      "within_contest_rho": 0.5623703177552829
+    },
+    "thresholds only": {
+      "overall_rho": 0.5552109923890786,
+      "within_contest_rho": 0.4566817309274959
+    }
+  },
+  "model_revision_resolved": null,
+  "finished": "2026-12-04T00:50:22",
+  "n_predictions": 596
+}

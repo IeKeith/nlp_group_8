@@ -1,0 +1,144 @@
+model:
+  id: Qwen/Qwen3.5-9B
+  revision: null
+  n_layers: 32
+  hidden_size: 4096
+  dtype: bfloat16
+  quantization: 4bit
+  attn_implementation: sdpa
+  enable_thinking: false
+input: problem
+include_contest_in_input: false
+train_fraction: 1.0
+seed: 1234
+split_file: data/splits/split.parquet
+max_length: 2752
+inference_batch_size: 8
+hardware:
+  gpu_hour_usd: 2.5
+output_root: runs
+run_role: final
+prompt:
+  system: You are an experienced mathematics competition coach. You judge how hard
+    competition problems are for the students who sit them.
+  problem_only: 'Problem:
+
+    {problem}'
+  problem_solution: 'Problem:
+
+    {problem}
+
+
+    Official solution:
+
+    {solution}'
+scale_min: 1
+scale_max: 9
+instruction: Rate the difficulty of this problem for the contestants who attempt it,
+  on a scale from {scale_min} (very easy) to {scale_max} (extremely hard). Reply with
+  the number only.
+decoding:
+  do_sample: false
+  max_new_tokens: 512
+  temperature: null
+  top_p: null
+record_expected_rating: true
+unparseable_policy: median
+method: prompting
+strategy: cot_fewshot
+eval_splits:
+- test
+- val
+cot_instruction: 'Rate the difficulty of this problem for the contestants who attempt
+  it, on a scale from 1 (very easy) to 9 (extremely hard).
+
+  First reason briefly about what the problem requires and what makes it easy or hard
+  for these contestants (at most 150 words; you do not need to solve it).
+
+  Then end with a final line of exactly this form:
+
+  Rating: N
+
+  where N is a whole number from 1 to 9.'
+fewshot:
+  k: 4
+  selection_seed: 1234
+  gold_rule: round(lo + (hi-lo)*rating)
+  selection_rule: targets round(linspace(lo+1, hi-1, k)), one contest family each
+    (select_fewshot)
+  rationale_source: model, greedy, given the gold rating (RATIONALE_INSTRUCTION)
+  examples:
+  - problem_id: AMC12-2020-12A-22
+    gold: 4
+    rationale: 'This problem requires recognizing that the given condition defines
+      the real and imaginary parts of powers of a complex number, effectively linking
+      the sequences to the binomial expansion of $(2+i)^n$. The core challenge lies
+      in evaluating the infinite sum $\sum \frac{a_n b_n}{7^n}$, which involves the
+      product of these specific components.
+
+
+      The difficulty arises because the product $a_n b_n$ is not directly extractable
+      from the standard binomial theorem or simple geometric series. Contestants must
+      identify that $a_n b_n$ relates to the imaginary part of the square of the complex
+      number, specifically $\text{Im}((2+i)^{2n})$, or utilize the identity $4a_n
+      b_n = \text{Im}((2+i)^{2n+1})$ combined with algebraic manipulation. This necessitates
+      shifting the index and recognizing a new geometric series with a modified ratio
+      derived from $|2+i|^2 = 5$. The problem tests the ability to synthesize complex
+      number properties with series convergence criteria, making it moderately challenging
+      but accessible to those with strong complex analysis intuition.'
+  - problem_id: AIME-2020-I-14
+    gold: 6
+    rationale: 'This problem requires synthesizing properties of quadratic polynomials,
+      Vieta''s formulas, and the structure of composite functions. The core challenge
+      lies in correctly modeling the roots of the nested equation $P(P(x))=0$. Contestants
+      must recognize that the four distinct roots arise from two distinct roots of
+      the inner quadratic $P(x)$, say $\alpha$ and $\beta$, such that $P(\alpha)=0$
+      and $P(\beta)=0$. Consequently, the roots of the original equation are the pre-images
+      of $0$ under $P$, specifically the solutions to $P(x)=\alpha$ and $P(x)=\beta$.
+
+
+      The difficulty stems from the subtle constraint that all four roots ($3, 4,
+      a, b$) must be distinct. This forces the discriminant of $P(x)$ to be non-zero
+      and imposes strict conditions on the relationship between the given roots and
+      the unknowns. Students often struggle to set up the correct system of equations
+      linking the sum and product of roots across the nested layers without making
+      algebraic errors or missing the distinctness implications. It demands a high
+      level of algebraic manipulation and logical deduction typical of advanced competition
+      math.'
+  - problem_id: HMMT-Feb-2016-Feb-guts-23
+    gold: 8
+    rationale: 'This problem requires recognizing a specific probabilistic structure
+      hidden within the algebraic summation. The term $1 - \sum_{n=0}^{k-1} \frac{e^{-t}
+      t^n}{n!}$ represents the tail probability $P(X \ge k)$ for a Poisson random
+      variable with parameter $t$. The second factor, $(1-p)^{k-1}p$, is the probability
+      mass function of a Geometric distribution.
+
+
+      The core difficulty lies in identifying that the sum is the expected value of
+      a Geometric random variable conditioned on a Poisson variable exceeding it,
+      or equivalently, evaluating a specific convolution of these distributions. Contestants
+      must navigate the non-trivial manipulation of infinite series involving factorials
+      and exponentials without resorting to brute-force computation. The presence
+      of the specific constants $t=2016$ and $p=\ln 2$ suggests a clean closed-form
+      solution exists, but deriving it requires deep insight into the relationship
+      between Poisson and Geometric tails, likely involving integral representations
+      or generating functions. This synthesis of discrete probability concepts and
+      advanced series manipulation places the problem at the upper end of the difficulty
+      spectrum.'
+  - problem_id: AMC8-2022-8-13
+    gold: 2
+    rationale: 'This problem requires translating a verbal description into a system
+      of linear equations with integer constraints. Specifically, contestants must
+      define variables $x$ and $y$, set up the equations $x = 2y + k$ and $x + y =
+      28$, and solve for the integer $k$. The core challenge lies in recognizing that
+      while there are infinitely many real solutions, the constraint that the numbers
+      must be positive integers limits the possibilities to a finite set.
+
+
+      The difficulty is low because the algebraic manipulation is straightforward,
+      and the number of cases to check is small. Once the relationship $3y + k = 28$
+      is established, contestants only need to test integer values for $y$ that make
+      $28 - 3y$ a positive integer. Since $y$ must be positive and $3y < 28$, there
+      are only three viable values for $y$ ($1, 2, 3, 4, 5, 6, 7, 8, 9$), making the
+      search space trivial. The problem tests basic algebraic modeling and number
+      theory logic without requiring complex calculations or advanced techniques.'

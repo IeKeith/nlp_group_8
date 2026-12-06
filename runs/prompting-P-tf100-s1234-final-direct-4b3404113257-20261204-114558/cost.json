@@ -1,0 +1,50 @@
+{
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "n_gpus": 1,
+  "cuda": "12.8",
+  "torch": "2.11.0+cu128",
+  "host": "jupyter-50040-5fgroup-5f8",
+  "gpu_hour_usd": 2.5,
+  "inference_batch_size": 8,
+  "phases": {
+    "infer_test": {
+      "tokens_in": 105635,
+      "tokens_out": 1192,
+      "kind": "per_problem",
+      "n_items": 596,
+      "peak_mem_gb": 9.301514625549316,
+      "wall_s": 58.25259611289948,
+      "gpu_hours": 0.016181276698027634,
+      "s_per_item": 0.09773925522298571
+    },
+    "infer_val": {
+      "tokens_in": 107098,
+      "tokens_out": 1192,
+      "kind": "analysis",
+      "n_items": 596,
+      "peak_mem_gb": 9.212295532226562,
+      "wall_s": 55.158875308930874,
+      "gpu_hours": 0.015321909808036355,
+      "s_per_item": 0.09254844850491757
+    },
+    "infer_train": {
+      "tokens_in": 509376,
+      "tokens_out": 5566,
+      "kind": "analysis",
+      "n_items": 2783,
+      "peak_mem_gb": 9.379169940948486,
+      "wall_s": 257.77364394813776,
+      "gpu_hours": 0.07160378998559382,
+      "s_per_item": 0.09262437799070707
+    }
+  },
+  "one_off_gpu_hours": 0,
+  "per_problem_gpu_hours_total": 0.016181276698027634,
+  "total_gpu_hours": 0.016181276698027634,
+  "peak_mem_gb": 9.379169940948486,
+  "infer_s_per_problem": 0.09773925522298571,
+  "tokens_in_per_problem": 177.23993288590603,
+  "tokens_out_per_problem": 2.0,
+  "trainable_params": 0,
+  "total_params": 5494551040
+}

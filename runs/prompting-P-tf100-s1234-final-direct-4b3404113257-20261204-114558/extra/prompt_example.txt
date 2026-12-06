@@ -1,0 +1,12 @@
+<|im_start|>system
+You are an experienced mathematics competition coach. You judge how hard competition problems are for the students who sit them.<|im_end|>
+<|im_start|>user
+Problem:
+A complete cycle of a traffic light takes 60 seconds. During each cycle the light is green for 25 seconds, yellow for 5 seconds, and red for 30 seconds. At a randomly chosen time, what is the probability that the light will NOT be green?
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard). Reply with the number only.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

@@ -1,9 +1,9 @@
 """Parsing generated ratings, and the policy for outputs that cannot be parsed.
 
 Generation notebooks save the RAW text plus the parsed value and a flag. The unparseable policy is
-applied only at evaluation time (07_evaluate), so it can be changed without regenerating.
+applied only at evaluation time (08_evaluate), so it can be changed without regenerating.
 
-Rules (documented in 07_evaluate):
+Rules (documented in 08_evaluate):
 1. Remove any <think>...</think> block (thinking is disabled by default, this is a safeguard).
 2. Take the FIRST number in the remaining text (integer or decimal, optional leading sign).
 3. The number must lie inside the allowed range ([scale_min, scale_max] for prompting,

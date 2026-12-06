@@ -16,7 +16,10 @@ python -m pip install -r requirements.txt ipykernel
 # Fast Triton kernels for the Gated DeltaNet layers (3 of every 4 layers). Without them transformers
 # uses a correct but much slower PyTorch fallback. Best effort: setup continues if it fails.
 python -m pip install flash-linear-attention || echo "WARNING: flash-linear-attention not installed (runs will be slower)"
-python -m ipykernel install --user --name finetune --display-name "Python (finetune)"
+# Best effort: on some cluster images ~/.local/share/jupyter is not writable ("Operation not
+# permitted"). scripts/overnight.py does not need this kernel (it builds its own from the venv).
+python -m ipykernel install --user --name finetune --display-name "Python (finetune)" \
+    || echo "WARNING: could not register the Jupyter kernel 'Python (finetune)' (overnight.py still works)"
 
 echo "---- checks ----"
 python - <<'EOF'

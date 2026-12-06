@@ -129,33 +129,41 @@ methods:
       max_new_tokens: 8
       temperature: null
       top_p: null
+    # Also record the probability-weighted value of the written '0.dd' answer, read digit by digit
+    # from the same greedy pass (e2h.modeling.expected_decimal_rating). Reported as the secondary
+    # variant instruct(E), like prompting(E). The greedy text stays the primary prediction and is
+    # the only thing used for epoch selection.
+    record_expected_rating: true
     unparseable_policy: median
 
   agents:
-    # Blind solve, then judge (09_agents). N solver attempts per problem; the solvers see the
-    # PROBLEM ONLY (input must stay "problem": the solution contains the answer). A judge compares each
-    # final answer with the dataset's `answer`: rules first, then the backbone as a YES/NO judge for the
-    # pairs the rules cannot settle. Zero-shot: no training labels, no tuning on test.
+    # Student agents (07a_agents). N students solve each problem on their own and see the PROBLEM ONLY
+    # (input must stay "problem": the solution contains the answer). The calibration problems turn "k of N
+    # students were right" into a difficulty; those thresholds are then applied to the test problems.
     # The answer key IS used (by the judge), unlike the other P conditions: see meta.answer_key_used.
-    n_agents: 8
+    n_agents: 10
     prompt:
       system: >-
-        You are a strong mathematics competition student. You solve problems carefully and
-        check your work.
+        You are a student taking a mathematics competition.
     instruction: >-
-      Solve the problem. Reason step by step, then write the final answer on its own line as
-      \boxed{answer}, in simplest exact form.
+      Solve the problem as you would in the exam, and put your final answer in \boxed{}.
     decoding:
       do_sample: true            # Qwen3.5 non-thinking defaults: temperature 0.7, top_p 0.8, top_k 20
       temperature: 0.7
       top_p: 0.8
       top_k: 20
-      max_new_tokens: 1024       # ONE cap for every problem (a per-contest cap would leak contest identity)
-    problems_per_batch: null     # null = shared.inference_batch_size problems, i.e. that many x n_agents sequences
+      max_new_tokens: 2048       # ONE cap for every problem (a per-contest cap would leak contest identity)
+    forced_answer:               # a student that hits the cap without an answer must give one
+      enabled: true
+      text: "\n\nTime is up. My final answer is \\boxed{"
+      max_new_tokens: 48
+      batch_size: 16
+    problems_per_batch: 5        # x n_agents = 50 sequences; halved automatically if the GPU runs out of memory
     judge:
       llm_fallback: true         # false = undecided pairs count as wrong (rules only)
       max_new_tokens: 4
-    eval_splits: [test]          # train/val are not needed (nothing is trained); test only keeps GPU time ~5-11 h
+    calibration_splits: [val]    # 15% of every contest: sets the thresholds
+    eval_splits: [test]          # 15% of every contest: the same test set as every other estimator
 
 # Hyper-parameter search spaces. EVERY trial is run with run_role: hp_search and its GPU time
 # counts towards that estimator's total cost (Dodge et al., 2019). Selection uses VAL only.
@@ -168,10 +176,10 @@ hp_search:
     lora.r: [8, 16]
   probe: {}                       # alpha/layer/pooling chosen inside the probe notebook (CPU)
   prompting: {}                   # no tuning: the prompt above is fixed before seeing test data
-  agents: {}                      # no tuning: prompt, N, temperature and cap fixed before seeing test data
+  agents: {}                      # no search; the thresholds are fitted on val inside 07a_agents
 
-# Evaluation (07_evaluate, 08_cost_benefit). Read with e2h.config.load_eval_config(); it is NOT part
-# of any run's config, so changing it never invalidates saved predictions. 07 saves the resolved
+# Evaluation (08_evaluate, 09_cost_benefit). Read with e2h.config.load_eval_config(); it is NOT part
+# of any run's config, so changing it never invalidates saved predictions. 08 saves the resolved
 # block with its results.
 evaluation:
   # CO-PRIMARY metrics. Contest identity alone (ref:contest_mean) gives overall rho = 0.96 on the test
@@ -193,15 +201,19 @@ evaluation:
     label_efficiency_family: separate   # fractions vs prompting/P, x 2 primary metrics, own family
   unparseable_policy: median      # median (keeps n fixed for paired tests) | drop (sensitivity)
   primary_seed: 1234
+  # prompting: 02 runs 4 prompt strategies. The main one is labelled prompting/P and prompting/P+S and
+  # enters every planned contrast. Chosen on VAL within-contest rho (greedy, mean of P and P+S; test never
+  # used): cot_fewshot 0.651, cot_zero 0.576, cot_rubric 0.544, direct 0.413 (also best on val overall rho).
+  # The others are labelled prompting[<strategy>]/... and compared in their own exploratory family (08, 6c).
+  prompting_main_strategy: cot_fewshot
   variants:
     - {method: prompting, pred_col: pred_expected, name: prompting(E)}
-    # agents (09): pred = log-odds of failure. Variants share its run (and its cost in 08).
-    - {method: agents, pred_col: pred_fail, name: agents(fail)}     # same ranks as pred; differs for Pearson
-    - {method: agents, pred_col: pred_combo, name: agents(combo)}   # failure, ties broken by disagreement then tokens
-    - {method: agents, pred_col: pred_agree, name: agents(agree)}   # disagreement only: needs no answer key
+    # agents (07a): pred = thresholds + how much the students wrote. The variant shares its run (and cost in 09).
+    - {method: agents, pred_col: pred_threshold, name: agents(threshold)}   # thresholds only
   # agents conditions are NOT in the joint co-primary Holm family (that would change existing
-  # p-values); 07 tests them in their own exploratory family against these baselines:
-  agents_baselines: [prompting/P, prompting(E)/P, probe/P, instruct/P, instruct/P+S]
+  # p-values); 08 tests them in their own exploratory family against these baselines:
+  # (probe/P@25% is trained on about as many rated problems as the agents' calibration set)
+  agents_baselines: [prompting/P, prompting(E)/P, "probe/P@25%", probe/P, instruct/P, instruct/P+S]
   cost_benefit:
     accuracy_metric: within_rho   # primary axis for the Pareto frontier and label-efficiency curves
     secondary_metric: spearman    # drawn as the second panel

@@ -13,7 +13,7 @@ Units and definitions (the same for every condition):
 * phases        "one_off" phases (training, feature extraction on train/val, HP-search trials)
                 vs "per_problem" phases (inference on the test set). Seconds per problem are
                 measured at the fixed shared.inference_batch_size.
-HP search: every trial is its own run with role=hp_search; 08_cost_benefit adds their GPU-hours to
+HP search: every trial is its own run with role=hp_search; 09_cost_benefit adds their GPU-hours to
 the chosen configuration's one-off cost (Dodge et al., 2019).
 """
 from __future__ import annotations

@@ -1,0 +1,30 @@
+<|im_start|>system
+You are an experienced mathematics competition coach. You judge how hard competition problems are for the students who sit them.<|im_end|>
+<|im_start|>user
+Problem:
+A complete cycle of a traffic light takes 60 seconds. During each cycle the light is green for 25 seconds, yellow for 5 seconds, and red for 30 seconds. At a randomly chosen time, what is the probability that the light will NOT be green?
+
+Use this rubric.
+Criteria:
+1. Knowledge: which topics and techniques are needed, and how advanced they are.
+2. Insight: whether a standard method works directly, or a non-obvious idea, substitution or construction is needed.
+3. Steps: how many distinct reasoning steps a complete solution needs.
+4. Error risk: how much casework or computation is involved, and how easy it is to slip.
+Do not judge by the length of the text alone: a long statement or solution can still be routine.
+Scale anchors:
+1-2: routine one- or two-step problem; nearly all contestants solve it.
+3-4: standard technique with a small twist; most contestants solve it.
+5-6: needs a clear idea or several careful steps; about half of the contestants solve it, or fewer.
+7-8: needs a non-obvious insight and a long, careful argument; few contestants solve it.
+9: extremely hard; almost no contestant solves it.
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard).
+First reason briefly about what the problem requires and what makes it easy or hard for these contestants (at most 150 words; you do not need to solve it).
+Then end with a final line of exactly this form:
+Rating: N
+where N is a whole number from 1 to 9.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

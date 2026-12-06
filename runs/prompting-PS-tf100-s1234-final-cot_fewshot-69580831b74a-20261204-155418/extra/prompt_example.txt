@@ -1,0 +1,87 @@
+<|im_start|>system
+You are an experienced mathematics competition coach. You judge how hard competition problems are for the students who sit them.<|im_end|>
+<|im_start|>user
+Problem:
+Let $(a_n)$ and $(b_n)$ be the sequences of real numbers such that \[ (2 + i)^n = a_n + b_ni \]for all integers $n\geq 0$, where $i = \sqrt{-1}$. What is\[\sum_{n=0}^\infty\frac{a_nb_n}{7^n}\,?\]
+
+Official solution:
+Square the given equality to yield \[(3 + 4i)^n = (a_n + b_ni)^2 = (a_n^2 - b_n^2) + 2a_nb_ni,\] so $a_nb_n = \tfrac12\operatorname{Im}((3+4i)^n)$ and \[\sum_{n\geq 0}\frac{a_nb_n}{7^n} = \frac12\operatorname{Im}\left(\sum_{n\geq 0}\frac{(3+4i)^n}{7^n}\right) = \frac12\operatorname{Im}\left(\frac{1}{1 - \frac{3 + 4i}7}\right) = \fbox{\frac7{16}}.\]
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard).
+First reason briefly about what the problem requires and what makes it easy or hard for these contestants (at most 150 words; you do not need to solve it).
+Then end with a final line of exactly this form:
+Rating: N
+where N is a whole number from 1 to 9.<|im_end|>
+<|im_start|>assistant
+This problem requires recognizing that the product $a_n b_n$ corresponds to the imaginary part of the square of the complex number $(2+i)^n$. A key insight is needed to transform the term $a_n b_n$ into $\frac{1}{2}\operatorname{Im}((3+4i)^n)$, effectively changing the base of the summation from $2+i$ to $3+4i$.
+
+The difficulty arises from the non-obvious algebraic manipulation required to isolate the product term within a standard geometric series framework. Contestants must intuitively square the defining equation to generate the necessary cross-term, rather than attempting direct summation of $a_n b_n$ which lacks a closed form. Furthermore, they must correctly handle the complex arithmetic to extract the imaginary component of the resulting geometric series sum. While the final calculation is straightforward once the transformation is made, the initial step demands a specific, somewhat creative insight typical of intermediate-level competition problems.
+Rating: 4<|im_end|>
+<|im_start|>user
+Problem:
+Let $P(x)$ be a quadratic polynomial with complex coefficients whose $x^2$ coefficient is $1.$ Suppose the equation $P(P(x))=0$ has four distinct solutions, $x=3,4,a,b.$ Find the sum of all possible values of $(a+b)^2.$
+
+Official solution:
+Either $P(3) = P(4)$ or not. We first see that if $P(3) = P(4)$ it's easy to obtain by Vieta's that $(a+b)^2 = 49$. Now, take $P(3) \neq P(4)$ and WLOG $P(3) = P(a), P(4) = P(b)$. Now, consider the parabola formed by the graph of $P$. It has vertex $\frac{3+a}{2}$. Now, say that $P(x) = x^2 - (3+a)x + c$. We note $P(3)P(4) = c = P(3)\left(4 - 4a + \frac{8a - 1}{2}\right) \implies a = \frac{7P(3) + 1}{8}$. Now, we note $P(4) = \frac{7}{2}$ by plugging in again. Now, it's easy to find that $a = -2.5, b = -3.5$, yielding a value of $36$. Finally, we add $49 + 36 = \fbox{85}$. ~awang11, charmander3333 Remark: We know that $c=\frac{8a-1}{2}$ from $P(3)+P(4)=3+a$.
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard).
+First reason briefly about what the problem requires and what makes it easy or hard for these contestants (at most 150 words; you do not need to solve it).
+Then end with a final line of exactly this form:
+Rating: N
+where N is a whole number from 1 to 9.<|im_end|>
+<|im_start|>assistant
+This problem requires synthesizing multiple advanced concepts: the structure of composite quadratic equations, the geometric properties of parabolas (specifically symmetry about the vertex), and Vieta's formulas applied to nested roots. The difficulty arises from the non-trivial case analysis where $P(3) \neq P(4)$, forcing students to deduce specific algebraic relationships between the roots $a$ and $b$ without explicit symmetry.
+
+Contestants must recognize that distinct pre-images imply a specific mapping between the roots of the inner and outer equations, leading to a system of equations that is not immediately solvable by standard symmetry arguments. The solution path involves deriving a precise linear relationship between $a$ and $P(3)$ and subsequently solving for the exact values, which demands strong algebraic manipulation skills and insight into the constraints imposed by the monic quadratic form. The need to identify two distinct valid configurations and sum their results adds a layer of complexity regarding case enumeration.
+Rating: 6<|im_end|>
+<|im_start|>user
+Problem:
+Let $t=2016$ and $p=\ln 2$. Evaluate in closed form the sum \[ \sum_{k=1}^{\infty}\left(1-\sum_{n=0}^{k-1} \frac{e^{-t} t^{n}}{n !}\right)(1-p)^{k-1} p \]
+
+Official solution:
+Let $q=1-p$. Then \[ \begin{aligned} \sum_{k=1}^{\infty}\left(1-\sum_{n=0}^{k-1} \frac{e^{-t} t^{n}}{n !}\right) q^{k-1} p & =\sum_{k=1}^{\infty} q^{k-1} p-\sum_{k=1}^{\infty} \sum_{n=0}^{k-1} \frac{e^{-t} t^{n}}{n !} q^{k-1} p \\ & =1-\sum_{k=1}^{\infty} \sum_{n=0}^{k-1} \frac{e^{-t} t^{n}}{n !} q^{k-1} p \\ & =1-\sum_{n=0}^{\infty} \sum_{k=n+1}^{\infty} \frac{e^{-t} t^{n}}{n !} q^{k-1} p \\ & =1-\sum_{n=0}^{\infty} \frac{e^{-t} t^{n}}{n !} q^{n} \\ & =1-\sum_{n=0}^{\infty} \frac{e^{-t}(q t)^{n}}{n !}=1-e^{-t} e^{q t}=1-e^{-p t} \end{aligned} \] Thus the answer is $1-\left(\frac{1}{2}\right)^{2016}$. $\fbox{1-\left(\frac{1}{2}\right)^{2016}}$.
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard).
+First reason briefly about what the problem requires and what makes it easy or hard for these contestants (at most 150 words; you do not need to solve it).
+Then end with a final line of exactly this form:
+Rating: N
+where N is a whole number from 1 to 9.<|im_end|>
+<|im_start|>assistant
+This problem requires recognizing a specific probabilistic identity: the sum represents the probability that a Poisson process with rate $t$ has at least one event before a geometric waiting time with success probability $p$. Solving it demands swapping the order of summation to decouple the nested sums, transforming a complex double sum into a single exponential series.
+
+The difficulty arises from the non-standard nature of the expression; it does not immediately resemble a familiar distribution or a standard calculus exercise. Contestants must intuitively identify the combinatorial structure linking the Poisson tail and the geometric distribution. Without this insight, the nested summation appears intractable, requiring advanced manipulation skills to simplify into the elegant form $1-e^{-pt}$. The specific constants ($t=2016, p=\ln 2$) serve as a distraction, testing whether students can generalize the result before substituting values.
+Rating: 8<|im_end|>
+<|im_start|>user
+Problem:
+How many positive integers can fill the blank in the sentence below? “One positive integer is _____ more than twice another, and the sum of the two numbers is $28$.”
+
+Official solution:
+Let $m$ and $n$ be positive integers such that $m>n$ and $m+n=28.$ It follows that $m=2n+d$ for some positive integer $d.$ We wish to find the number of possible values for $d.$ By substitution, we have $(2n+d)+n=28,$ from which $d=28-3n.$ Note that $n=1,2,3,\ldots,9$ each generate a positive integer for $d,$ so there are $\fbox{9}$ possible values for $d.$
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard).
+First reason briefly about what the problem requires and what makes it easy or hard for these contestants (at most 150 words; you do not need to solve it).
+Then end with a final line of exactly this form:
+Rating: N
+where N is a whole number from 1 to 9.<|im_end|>
+<|im_start|>assistant
+This problem requires contestants to translate a verbal description into a system of linear Diophantine equations and analyze the constraints on the variables. The core challenge lies in recognizing that the "difference" ($d$) is not independent but is linearly dependent on the smaller number ($n$) via the relation $d = 28 - 3n$.
+
+The difficulty stems from the need to simultaneously satisfy two conditions: $m$ and $n$ must be positive integers, and $m$ must be strictly greater than $n$. Many students might attempt to guess values or fail to see the upper bound imposed by $m > n$ (which implies $3n < 28$). Identifying that $n$ can only range from 1 to 9 requires careful inequality manipulation. While the algebraic setup is straightforward, the logical deduction of the valid range for $n$ to ensure $d$ remains positive is the specific hurdle that prevents this from being a trivial counting exercise, placing it at a moderate difficulty level.
+Rating: 2<|im_end|>
+<|im_start|>user
+Problem:
+A complete cycle of a traffic light takes 60 seconds. During each cycle the light is green for 25 seconds, yellow for 5 seconds, and red for 30 seconds. At a randomly chosen time, what is the probability that the light will NOT be green?
+
+Official solution:
+\[\frac{\text{time not green}}{\text{total time}} = \frac{R + Y}{R + Y + G} = \frac{35}{60} = \fbox{\frac{7}{12}}\]
+
+Rate the difficulty of this problem for the contestants who attempt it, on a scale from 1 (very easy) to 9 (extremely hard).
+First reason briefly about what the problem requires and what makes it easy or hard for these contestants (at most 150 words; you do not need to solve it).
+Then end with a final line of exactly this form:
+Rating: N
+where N is a whole number from 1 to 9.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

@@ -47,7 +47,7 @@ def load_config(method: str | None = None, overrides: dict | None = None,
 
 
 def load_eval_config(overrides: dict | None = None, path: Path | str = DEFAULT_CONFIG) -> dict:
-    """The `evaluation` block (used by 07/08 only; it never affects runs or their hashes)."""
+    """The `evaluation` block (used by 08/09 only; it never affects runs or their hashes)."""
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     ev = deep_merge(raw.get("evaluation", {}), overrides or {})
     prim = ev.get("primary_metrics", [])

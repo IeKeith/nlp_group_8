@@ -1,8 +1,0 @@
-kind,method,gpu_h,runs
-cv,probe,1.7266685195850324,10
-cv,reference,0.0,15
-final,finetune,3.8410632675291136,5
-final,instruct,4.378345091770299,5
-final,probe,0.5545096246978861,5
-final,prompting,0.05924131237630112,2
-final,reference,0.0,3

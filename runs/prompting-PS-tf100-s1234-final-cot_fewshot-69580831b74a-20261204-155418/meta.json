@@ -1,0 +1,30 @@
+{
+  "run_id": "prompting-PS-tf100-s1234-final-cot_fewshot-69580831b74a-20261204-155418",
+  "method": "prompting",
+  "input": "problem_solution",
+  "condition": "prompting/P+S",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "model_revision": null,
+  "config_hash": "69580831b74a",
+  "seed": 1234,
+  "train_fraction": 1.0,
+  "role": "final",
+  "fold": null,
+  "split_file": "data/splits/split.parquet",
+  "split_sha256": "202c1ac0f4384043d0946f0b58b67953b0c2731d73c13a580ff141085d77cab0",
+  "created": "2026-12-04T15:54:18",
+  "status": "complete",
+  "strategy": "cot_fewshot",
+  "model_revision_resolved": null,
+  "parse_rate_test": 0.9983221476510067,
+  "parse_rate_val": 1.0,
+  "fewshot_problem_ids": [
+    "AMC12-2020-12A-22",
+    "AIME-2020-I-14",
+    "HMMT-Feb-2016-Feb-guts-23",
+    "AMC8-2022-8-13"
+  ],
+  "resumed_splits": 2,
+  "finished": "2026-12-04T16:00:56",
+  "n_predictions": 1192
+}

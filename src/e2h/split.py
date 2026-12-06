@@ -4,7 +4,7 @@ The data is used as released by Easy2Hard-Bench: no deduplication, no grouping o
 
 Layout (one file, data/splits/split.parquet, read by every notebook):
   test  (15%)      random problems, 15% of EACH contest; fixed and shared by every estimator,
-                   scored only in 07_evaluate
+                   scored only in 08_evaluate
   val   (15%)      random problems, 15% of each contest; early stopping, HP search, probe layer choice
   train (70%)      the rest
   CV protocol      the 85% dev part (train + val) is cut into 5 random contest-stratified folds
@@ -13,7 +13,7 @@ Layout (one file, data/splits/split.parquet, read by every notebook):
                    within 100), each keeping the contest mix of the full training set
 
 `group_id` is the contest paper (contest x year x month x round). It is not used to split; the
-bootstrap in 07_evaluate resamples papers within contests, because problems on one paper are rated
+bootstrap in 08_evaluate resamples papers within contests, because problems on one paper are rated
 from the same group of contestants.
 
 Only numpy's seeded generator is used, so the split is identical on every machine and library version.

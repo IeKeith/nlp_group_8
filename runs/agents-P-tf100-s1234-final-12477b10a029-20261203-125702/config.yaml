@@ -1,0 +1,59 @@
+model:
+  id: Qwen/Qwen3.5-9B
+  revision: null
+  n_layers: 32
+  hidden_size: 4096
+  dtype: bfloat16
+  quantization: 4bit
+  attn_implementation: sdpa
+  enable_thinking: false
+input: problem
+include_contest_in_input: false
+train_fraction: 1.0
+seed: 1234
+split_file: data/splits/split.parquet
+max_length: 1024
+inference_batch_size: 8
+hardware:
+  gpu_hour_usd: 2.5
+output_root: runs
+run_role: final
+prompt:
+  system: You are a student taking a mathematics competition.
+  problem_only: 'Problem:
+
+    {problem}'
+  problem_solution: 'Problem:
+
+    {problem}
+
+
+    Official solution:
+
+    {solution}'
+n_agents: 10
+instruction: Solve the problem as you would in the exam, and put your final answer
+  in \boxed{}.
+decoding:
+  do_sample: true
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  max_new_tokens: 2048
+forced_answer:
+  enabled: true
+  text: '
+
+
+    Time is up. My final answer is \boxed{'
+  max_new_tokens: 48
+  batch_size: 16
+problems_per_batch: 5
+judge:
+  llm_fallback: true
+  max_new_tokens: 4
+calibration_splits:
+- val
+eval_splits:
+- test
+method: agents

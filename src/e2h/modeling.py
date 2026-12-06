@@ -1,7 +1,7 @@
 """GPU code shared by the prompting, probing, fine-tuning and instruction-tuning notebooks.
 
 Nothing here runs on import; torch / transformers / peft are imported lazily so the CPU-only
-notebooks (00, 01, 04, 07, 08) do not need them.
+notebooks (00, 01, 04, 07a, 07b, 08) do not need them.
 
 Model: the single study backbone in shared.model.id (Qwen/Qwen3.5-9B, enforced by
 config._validate). Same dtype, quantisation, attention implementation and chat template for every
@@ -207,16 +207,61 @@ def scale_token_ids(tok, lo: int, hi: int) -> dict[int, int]:
     return out
 
 
+def decimal_token_ids(tok) -> dict:
+    """Token ids of the digits 0-9 and of '.', for reading a '0.dd' answer digit by digit.
+    Empty if any of them is not ONE token (then the expected decimal rating cannot be computed)."""
+    digits = scale_token_ids(tok, 0, 9)
+    dot = tok(".", add_special_tokens=False)["input_ids"]
+    if not digits or len(dot) != 1:
+        return {}
+    return {"digits": digits, "dot": dot[0]}
+
+
+def expected_decimal_rating(scores, new, ids: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Probability-weighted value of a greedy 'd.dd' answer in [0, 1] (the instruct(E) variant).
+
+    Generation steps: 0 = units digit ('0' or '1'), 1 = '.', 2 = tenths, 3 = hundredths. At each step
+    the probabilities are renormalised over the digit tokens, and
+        value = P(1) * 1.00 + P(0) * (E[tenths] / 10 + E[hundredths] / 100)
+    with P(0) + P(1) = 1 at step 0. The hundredths distribution is the one the model gave after its
+    greedy tenths digit (one generation pass; no extra forward). Defined only when the greedy text
+    starts with '0.' and a digit; NaN otherwise. Also returns the smallest digit probability mass
+    across steps 0, 2 and 3 (close to 1 = the model really answered with digits)."""
+    torch = _torch()
+    n = new.shape[0]
+    val, mass = np.full(n, np.nan), np.full(n, np.nan)
+    if not ids or len(scores) < 4 or new.shape[1] < 3:
+        return val, mass
+    d_ids = list(ids["digits"].values())                         # ordered 0..9
+    d_vals = torch.arange(10, dtype=torch.float)
+    units, tenths, hundredths = (torch.softmax(scores[t].float(), dim=-1)[:, d_ids].cpu() for t in (0, 2, 3))
+    new = new.cpu()
+    for i in range(n):
+        if not (int(new[i, 0]) == d_ids[0] and int(new[i, 1]) == ids["dot"] and int(new[i, 2]) in d_ids):
+            continue
+        p01 = units[i, :2]                                       # P('0'), P('1') at the units step
+        p1 = p01[1] / p01.sum().clamp_min(1e-12)
+        e_t = (tenths[i] * d_vals).sum() / tenths[i].sum().clamp_min(1e-12)
+        e_h = (hundredths[i] * d_vals).sum() / hundredths[i].sum().clamp_min(1e-12)
+        val[i] = float(p1 * 1.0 + (1 - p1) * (e_t / 10 + e_h / 100))
+        mass[i] = float(min(p01.sum(), tenths[i].sum(), hundredths[i].sum()))
+    return val, mass
+
+
 def generate_ratings(model, tok, rows: pd.DataFrame, cfg, instruction: str, lo: float, hi: float,
                      decoding: dict, batch_size: int, expected_scale: dict | None = None,
-                     cost=None, phase: str | None = None) -> pd.DataFrame:
+                     cost=None, phase: str | None = None, expected_decimal: dict | None = None) -> pd.DataFrame:
     """Greedy (or sampled) generation for each row. Returns raw text, parsed value, parse flag,
-    tokens in/out, per-batch latency share and (optionally) the probability-weighted expected rating
-    over single-token scale values at the FIRST generated position."""
+    tokens in/out, per-batch latency share and, optionally, a probability-weighted expected rating:
+    * expected_scale (prompting): over single-token scale values at the FIRST generated position;
+    * expected_decimal (instruct, ids from decimal_token_ids): over the digits of a '0.dd' answer,
+      see expected_decimal_rating. Where it is undefined (e.g. the greedy answer is '1.00') the
+      greedy value is used if it parsed, and `expected_fallback` is True."""
     torch = _torch()
     recs = []
     enc = [encode_with_truncation(tok, r, cfg, instruction) for _, r in rows.iterrows()]
     gen_kw = {k: v for k, v in decoding.items() if v is not None}
+    want_scores = bool(expected_scale) or bool(expected_decimal)
     for b in range(0, len(rows), batch_size):
         chunk = enc[b:b + batch_size]
         ids, att = _pad_left([c[0] for c in chunk], tok.pad_token_id)
@@ -225,7 +270,7 @@ def generate_ratings(model, tok, rows: pd.DataFrame, cfg, instruction: str, lo: 
         with torch.no_grad():
             out = model.generate(input_ids=ids, attention_mask=att, pad_token_id=tok.pad_token_id,
                                  eos_token_id=sorted({tok.eos_token_id, tok.pad_token_id}),
-                                 return_dict_in_generate=True, output_scores=bool(expected_scale), **gen_kw)
+                                 return_dict_in_generate=True, output_scores=want_scores, **gen_kw)
         _sync(); dt = time.perf_counter() - t0
         new = out.sequences[:, ids.shape[1]:]
         if expected_scale:
@@ -235,6 +280,8 @@ def generate_ratings(model, tok, rows: pd.DataFrame, cfg, instruction: str, lo: 
             mass = sub.sum(-1)
             expected = ((sub * vals).sum(-1) / mass.clamp_min(1e-12)).cpu().numpy()
             mass = mass.cpu().numpy()
+        elif expected_decimal:
+            expected, mass = expected_decimal_rating(out.scores, new, expected_decimal)
         for i in range(len(chunk)):
             seq = new[i]
             n_out = int((seq != tok.pad_token_id).sum())
@@ -245,6 +292,10 @@ def generate_ratings(model, tok, rows: pd.DataFrame, cfg, instruction: str, lo: 
                    "latency_s": dt / len(chunk)}
             if expected_scale:
                 rec["pred_expected"] = float(expected[i]); rec["scale_mass"] = float(mass[i])
+            elif expected_decimal:
+                fallback = not np.isfinite(expected[i])
+                rec["pred_expected"] = (v if ok else np.nan) if fallback else float(expected[i])
+                rec["scale_mass"] = float(mass[i]); rec["expected_fallback"] = fallback
             recs.append(rec)
             if cost is not None and phase:
                 cost.add_tokens(phase, rec["tokens_in"], n_out)
