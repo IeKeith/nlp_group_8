@@ -1,0 +1,11 @@
+[2026-12-06 05:01:53] python /home/jovyan/e2h_project/finetune/bin/python
+[2026-12-06 05:01:55] GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb | free 23.4 / 23.6 GiB
+[2026-12-06 05:01:55] 2 steps; stop-at none; outputs in /home/jovyan/e2h_project/logs/overnight_20261206_0501
+[2026-12-06 05:01:55] START 1/2  06_instruction_tune.ipynb  (instruct: main)  flags={'SMOKE': False, 'RUN_MAIN': True, 'RUN_LABEL_EFFICIENCY': False}
+[2026-12-06 08:24:23] END   1/2  instruct: main  202.5 min  -> 01_06_instruction_tune_main.ipynb
+[2026-12-06 08:24:23] START 2/2  06_instruction_tune.ipynb  (instruct: label efficiency)  flags={'SMOKE': False, 'RUN_MAIN': False, 'RUN_LABEL_EFFICIENCY': True}
+[2026-12-06 09:48:25] END   2/2  instruct: label efficiency  84.0 min  -> 02_06_instruction_tune_label_efficiency.ipynb
+[2026-12-06 09:48:25] ALL DONE in 4.77 h
+[2026-12-06 09:48:25] SUMMARY
+   1. instruct: main                   OK             202.5 min
+   2. instruct: label efficiency       OK              84.0 min

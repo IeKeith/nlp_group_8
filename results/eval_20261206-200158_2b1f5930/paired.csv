@@ -1,0 +1,127 @@
+metric,family,A,B,delta,delta_mean,ci_lo,ci_hi,p_boot,holm_family,p_holm,significant
+spearman,solution effect,prompting/P+S,prompting/P,0.10064796193764403,0.1007597052432219,0.039637829004074344,0.16392858979849062,0.0014,co-primary (joint),0.0126,True
+spearman,solution effect,probe/P+S,probe/P,0.01898694150044622,0.01911798230936196,0.007106608994769314,0.031448869132503554,0.002,co-primary (joint),0.016,True
+spearman,solution effect,finetune/P+S,finetune/P,0.014128159970537069,0.014375589738146358,0.0042388128131122665,0.02465282575984173,0.004,co-primary (joint),0.020399999999999998,True
+spearman,solution effect,instruct/P+S,instruct/P,0.026492472629564112,0.02681237826319405,0.01629467495826013,0.03817796290555795,0.0,co-primary (joint),0.0,True
+spearman,solution effect,prompting(E)/P+S,prompting(E)/P,0.06156501880257781,0.06179627372210199,0.025312253404148007,0.09954806067664296,0.002,co-primary (joint),0.016,True
+spearman,solution effect,instruct(E)/P+S,instruct(E)/P,0.02278625132052914,0.023052254423371762,0.012521891253742437,0.03482779698312426,0.0,co-primary (joint),0.0,True
+spearman,method pair (P),probe/P,prompting/P,0.3851383539853366,0.3851398423411648,0.3262089140242052,0.4467835953316808,0.0,co-primary (joint),0.0,True
+spearman,method pair (P),finetune/P,prompting/P,0.40097644002228483,0.40110370925656896,0.3419404389862479,0.4629897760515697,0.0,co-primary (joint),0.0,True
+spearman,method pair (P),instruct/P,prompting/P,0.4063502128389159,0.40662972282275917,0.3466916680641738,0.46810642952687165,0.0,co-primary (joint),0.0,True
+spearman,method pair (P),finetune/P,probe/P,0.01583808603694825,0.01596386691540421,0.007246644663409896,0.024940498508977286,0.0004,co-primary (joint),0.005200000000000001,True
+spearman,method pair (P),instruct/P,probe/P,0.021211858853579346,0.02148988048159444,0.009543299863745197,0.03381226412354418,0.0006,co-primary (joint),0.0072,True
+spearman,method pair (P),instruct/P,finetune/P,0.005373772816631095,0.0055260135661902325,-0.004738440477837591,0.015353253246133236,0.2754,co-primary (joint),0.8250000000000001,False
+spearman,method pair (P+S),probe/P+S,prompting/P+S,0.3034773335481388,0.3034981194073048,0.2498878139837961,0.36005133644653603,0.0,co-primary (joint),0.0,True
+spearman,method pair (P+S),finetune/P+S,prompting/P+S,0.3144566380551779,0.3147195937514934,0.26089672901978206,0.3714533207801976,0.0,co-primary (joint),0.0,True
+spearman,method pair (P+S),instruct/P+S,prompting/P+S,0.332194723530836,0.33268239584273135,0.2777590845970279,0.39005470209312365,0.0,co-primary (joint),0.0,True
+spearman,method pair (P+S),finetune/P+S,probe/P+S,0.0109793045070391,0.011221474344188612,0.0034630718737740126,0.01983407943404898,0.0034,co-primary (joint),0.020399999999999998,True
+spearman,method pair (P+S),instruct/P+S,probe/P+S,0.02871738998269724,0.02918427643542654,0.019220725941958356,0.03944890729872366,0.0,co-primary (joint),0.0,True
+spearman,method pair (P+S),instruct/P+S,finetune/P+S,0.01773808547565814,0.017962802091237923,0.009363961374386776,0.026783169700536166,0.0,co-primary (joint),0.0,True
+within_rho,solution effect,prompting/P+S,prompting/P,0.13726065059765347,0.13587307472013174,0.05574284764626823,0.214452467535169,0.001,co-primary (joint),0.01,True
+within_rho,solution effect,probe/P+S,probe/P,0.12716341561004063,0.1275884753247616,0.07855464945584197,0.17846949905009848,0.0,co-primary (joint),0.0,True
+within_rho,solution effect,finetune/P+S,finetune/P,0.04726850249712711,0.04809792448777535,-0.0015966507643014433,0.0968658122476838,0.0572,co-primary (joint),0.2288,False
+within_rho,solution effect,instruct/P+S,instruct/P,0.10493794421276548,0.10447954188792398,0.06522760849132021,0.14459204936398998,0.0,co-primary (joint),0.0,True
+within_rho,solution effect,prompting(E)/P+S,prompting(E)/P,0.10154557878354692,0.1011568603679499,0.04739400092227462,0.15577829588424072,0.0002,co-primary (joint),0.0028,True
+within_rho,solution effect,instruct(E)/P+S,instruct(E)/P,0.10855220828586465,0.10862214485328597,0.0714800530480645,0.14815509373042454,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P),probe/P,prompting/P,0.20155294665366968,0.1971500479073295,0.1083694054269513,0.2859424209637473,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P),finetune/P,prompting/P,0.29272759419051814,0.2882517820117297,0.20138426240373933,0.37635254438663995,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P),instruct/P,prompting/P,0.3116454581694235,0.30838412596378717,0.22404780291004397,0.3943763858044907,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P),finetune/P,probe/P,0.09117464753684845,0.09110173410440014,0.04974622703566722,0.1338452209946877,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P),instruct/P,probe/P,0.11009251151575383,0.11123407805645763,0.06446787976461757,0.16130397276922206,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P),instruct/P,finetune/P,0.01891786397890538,0.020132343952057475,-0.015333698512288569,0.057038647369476496,0.275,co-primary (joint),0.8250000000000001,False
+within_rho,method pair (P+S),probe/P+S,prompting/P+S,0.19145571166605685,0.1888654485119594,0.11477980596366721,0.264843528492671,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P+S),finetune/P+S,prompting/P+S,0.20273544608999178,0.2004766317793733,0.1263284594442414,0.27438528145786883,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P+S),instruct/P+S,prompting/P+S,0.27932275178453553,0.2769905931315794,0.210255653256637,0.34666673207131404,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P+S),finetune/P+S,probe/P+S,0.011279734423934928,0.011611183267413876,-0.02575125950705493,0.04697058221560795,0.5258,co-primary (joint),0.8250000000000001,False
+within_rho,method pair (P+S),instruct/P+S,probe/P+S,0.08786704011847868,0.08812514461961998,0.04320671478372771,0.1320870245741603,0.0,co-primary (joint),0.0,True
+within_rho,method pair (P+S),instruct/P+S,finetune/P+S,0.07658730569454375,0.07651396135220612,0.03373266347689977,0.12218126177349384,0.0008,co-primary (joint),0.0088,True
+within_rho_unweighted,solution effect,prompting/P+S,prompting/P,0.15619304723752786,0.1528585255719425,0.053477017461192884,0.24960625203400535,0.0018,secondary:within_rho_unweighted,0.0162,True
+within_rho_unweighted,solution effect,probe/P+S,probe/P,0.1317686560548278,0.13508470211376866,0.06617435582343768,0.20541239413843307,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,solution effect,finetune/P+S,finetune/P,0.03827786494216867,0.04139860867201652,-0.02840489778142336,0.11071880114230234,0.2332,secondary:within_rho_unweighted,0.4664,False
+within_rho_unweighted,solution effect,instruct/P+S,instruct/P,0.09015717498665288,0.08878770902747196,0.042898581269357555,0.13586400870147644,0.0002,secondary:within_rho_unweighted,0.002,True
+within_rho_unweighted,solution effect,prompting(E)/P+S,prompting(E)/P,0.08478762215825841,0.0837822729547088,0.0286340872840323,0.13905346090617174,0.002,secondary:within_rho_unweighted,0.0162,True
+within_rho_unweighted,solution effect,instruct(E)/P+S,instruct(E)/P,0.10844047700492232,0.10826280929930598,0.06518753069165278,0.15413544110009733,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P),probe/P,prompting/P,0.1884861383390261,0.18100438078999467,0.06547397814724543,0.29274549410464845,0.0028,secondary:within_rho_unweighted,0.0168,True
+within_rho_unweighted,method pair (P),finetune/P,prompting/P,0.29340169677396594,0.2853962584331086,0.18462262808565635,0.38375335144613365,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P),instruct/P,prompting/P,0.32648041350732265,0.3215143909796177,0.2284633658626652,0.4127380988567988,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P),finetune/P,probe/P,0.10491555843493983,0.10439187764311396,0.040705965291885776,0.17166221511942548,0.0024,secondary:within_rho_unweighted,0.0168,True
+within_rho_unweighted,method pair (P),instruct/P,probe/P,0.13799427516829654,0.14051001018962303,0.0705518737319583,0.21917253215507207,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P),instruct/P,finetune/P,0.03307871673335672,0.036118132546509085,-0.009873647897682159,0.08658505509539696,0.1284,secondary:within_rho_unweighted,0.3852,False
+within_rho_unweighted,method pair (P+S),probe/P+S,prompting/P+S,0.16406174715632604,0.16323055733182087,0.0727082429742525,0.25776313724966265,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P+S),finetune/P+S,prompting/P+S,0.17548651447860675,0.17393634153318266,0.08326387502645752,0.2673767082354286,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P+S),instruct/P+S,prompting/P+S,0.26044454125644767,0.2574435744351472,0.1762788989085744,0.3442854037836242,0.0,secondary:within_rho_unweighted,0.0,True
+within_rho_unweighted,method pair (P+S),finetune/P+S,probe/P+S,0.011424767322280704,0.010705784201361805,-0.039765876381783284,0.05714766403931976,0.645,secondary:within_rho_unweighted,0.645,False
+within_rho_unweighted,method pair (P+S),instruct/P+S,probe/P+S,0.09638279410012163,0.09421301710332633,0.03156447350523639,0.15243295074059338,0.0034,secondary:within_rho_unweighted,0.016999999999999998,True
+within_rho_unweighted,method pair (P+S),instruct/P+S,finetune/P+S,0.08495802677784092,0.08350723290196452,0.02640733488832142,0.14331851998245296,0.0048,secondary:within_rho_unweighted,0.0192,True
+pearson,solution effect,prompting/P+S,prompting/P,0.08234843341135895,0.08188625299796932,0.03363475395152789,0.13247312671786493,0.0012,secondary:pearson,0.0084,True
+pearson,solution effect,probe/P+S,probe/P,0.016960635838902394,0.01698891344442281,0.00443775539895139,0.02940832429603231,0.0066,secondary:pearson,0.039599999999999996,True
+pearson,solution effect,finetune/P+S,finetune/P,0.011144415976940714,0.011254642519307788,0.0022286280407743,0.02026488631374454,0.013,secondary:pearson,0.052,False
+pearson,solution effect,instruct/P+S,instruct/P,0.024097488234706033,0.024177125956272427,0.010653613826077503,0.038276493472714286,0.0006,secondary:pearson,0.0048,True
+pearson,solution effect,prompting(E)/P+S,prompting(E)/P,0.07452908844612782,0.07429242803619238,0.04375190861066018,0.10527980599707538,0.0,secondary:pearson,0.0,True
+pearson,solution effect,instruct(E)/P+S,instruct(E)/P,0.020012075200276702,0.020023496980699253,0.00960825722346687,0.031200771694527386,0.0,secondary:pearson,0.0,True
+pearson,method pair (P),probe/P,prompting/P,0.3856531296440147,0.38609559781069813,0.3420974646994986,0.43235943601930615,0.0,secondary:pearson,0.0,True
+pearson,method pair (P),finetune/P,prompting/P,0.40621391083884445,0.4066461297726851,0.36330956079120846,0.45221356061891227,0.0,secondary:pearson,0.0,True
+pearson,method pair (P),instruct/P,prompting/P,0.3922920647015606,0.39284244441130833,0.34871401009626213,0.4386838173678131,0.0,secondary:pearson,0.0,True
+pearson,method pair (P),finetune/P,probe/P,0.020560781194829736,0.02055053196198694,0.011422114952445803,0.029810423208228676,0.0,secondary:pearson,0.0,True
+pearson,method pair (P),instruct/P,probe/P,0.0066389350575458694,0.006746846600610178,-0.006666852347159374,0.020697157106302305,0.3306,secondary:pearson,0.6612,False
+pearson,method pair (P),instruct/P,finetune/P,-0.013921846137283866,-0.013803685361376756,-0.023894787372225376,-0.003595505746600037,0.0098,secondary:pearson,0.049,True
+pearson,method pair (P+S),probe/P+S,prompting/P+S,0.32026533207155816,0.3211982582571517,0.27680886278374217,0.3679862901492535,0.0,secondary:pearson,0.0,True
+pearson,method pair (P+S),finetune/P+S,prompting/P+S,0.3350098934044262,0.33601451929402354,0.2909451530946207,0.3833440969297806,0.0,secondary:pearson,0.0,True
+pearson,method pair (P+S),instruct/P+S,prompting/P+S,0.33404111952490767,0.33513331736961144,0.2887488576033869,0.38313182109417265,0.0,secondary:pearson,0.0,True
+pearson,method pair (P+S),finetune/P+S,probe/P+S,0.014744561332868056,0.01481626103687192,0.006606030009088129,0.023607528433733534,0.0002,secondary:pearson,0.0018000000000000002,True
+pearson,method pair (P+S),instruct/P+S,probe/P+S,0.013775787453349508,0.013935059112459796,0.001840499090724332,0.02683852186015474,0.024,secondary:pearson,0.07200000000000001,False
+pearson,method pair (P+S),instruct/P+S,finetune/P+S,-0.0009687738795185474,-0.00088120192441212,-0.011666743247329458,0.010826662533865671,0.8542,secondary:pearson,0.8542,False
+partial_len,solution effect,prompting/P+S,prompting/P,0.10780359987308719,0.10791617194993502,0.0420669368496332,0.17503084105676417,0.0016,secondary:partial_len,0.009600000000000001,True
+partial_len,solution effect,probe/P+S,probe/P,0.01843299122124531,0.018608041924274524,0.006488905573973858,0.031078756433387443,0.002,secondary:partial_len,0.01,True
+partial_len,solution effect,finetune/P+S,finetune/P,0.014168671064843985,0.014413352031535187,0.003974057849400587,0.024764528051224633,0.0056,secondary:partial_len,0.0128,True
+partial_len,solution effect,instruct/P+S,instruct/P,0.02701734758422214,0.027344791212725796,0.016538187909872236,0.03897972156003246,0.0,secondary:partial_len,0.0,True
+partial_len,solution effect,prompting(E)/P+S,prompting(E)/P,0.06126196982708931,0.06161103967901888,0.020936735699930417,0.10317253691814317,0.0038,secondary:partial_len,0.0128,True
+partial_len,solution effect,instruct(E)/P+S,instruct(E)/P,0.02289432006599046,0.023164043973913424,0.01254403568521612,0.034823781917382654,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P),probe/P,prompting/P,0.4073582209617589,0.4074201283602802,0.34660604344689544,0.4700757426103686,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P),finetune/P,prompting/P,0.42291019102239635,0.42313431346327635,0.36212895881233426,0.48620945771241225,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P),instruct/P,prompting/P,0.4276418006059137,0.428024644231528,0.3659245639862807,0.4912633266053468,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P),finetune/P,probe/P,0.015551970060637466,0.01571418510299617,0.006705097278202024,0.025018749746422018,0.001,secondary:partial_len,0.008,True
+partial_len,method pair (P),instruct/P,probe/P,0.020283579644154837,0.020604515871247838,0.008253681605963514,0.03341263028568373,0.0012,secondary:partial_len,0.0084,True
+partial_len,method pair (P),instruct/P,finetune/P,0.004731609583517371,0.0048903307682516715,-0.005726290823028012,0.015048901978891718,0.3456,secondary:partial_len,0.3456,False
+partial_len,method pair (P+S),probe/P+S,prompting/P+S,0.317987612309917,0.31811199833461967,0.2617972932631922,0.3761778039163467,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P+S),finetune/P+S,prompting/P+S,0.32927526221415315,0.3296314935448765,0.2729132593550841,0.3882453099248564,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P+S),instruct/P+S,prompting/P+S,0.3468555483170487,0.3474532634943188,0.28997629024060156,0.40681416322625397,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P+S),finetune/P+S,probe/P+S,0.011287649904236141,0.011519495210256829,0.0035441593973002616,0.02033645014786046,0.0032,secondary:partial_len,0.0128,True
+partial_len,method pair (P+S),instruct/P+S,probe/P+S,0.028867936007131667,0.02934126515969911,0.018942728258500487,0.040101364074616175,0.0,secondary:partial_len,0.0,True
+partial_len,method pair (P+S),instruct/P+S,finetune/P+S,0.017580286102895526,0.01782176994944228,0.008842890103328688,0.027129240898291447,0.0,secondary:partial_len,0.0,True
+partial_len_contest,solution effect,prompting/P+S,prompting/P,0.09273231588169589,0.09328156417746929,0.007092628823165142,0.1777342414312692,0.0354,secondary:partial_len_contest,0.1062,False
+partial_len_contest,solution effect,probe/P+S,probe/P,0.1147131956018923,0.11426663880311062,0.06940457603199414,0.1609913724736702,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,solution effect,finetune/P+S,finetune/P,0.06844728422641133,0.06842359022079365,0.02551055823127442,0.1106642750289808,0.0018,secondary:partial_len_contest,0.009,True
+partial_len_contest,solution effect,instruct/P+S,instruct/P,0.11634115963514358,0.11669533890591326,0.07902181557916284,0.15434010542040963,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,solution effect,prompting(E)/P+S,prompting(E)/P,0.09777706845406386,0.09801543966950353,0.041149787758875025,0.15735052797496676,0.0002,secondary:partial_len_contest,0.0016,True
+partial_len_contest,solution effect,instruct(E)/P+S,instruct(E)/P,0.10289672778304837,0.10342690069432302,0.06194532986116079,0.1477691481925457,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P),probe/P,prompting/P,0.2336287988908894,0.2315941660994531,0.14240224910254404,0.32345813656402894,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P),finetune/P,prompting/P,0.30661244277214206,0.30500915709690696,0.21793157139361297,0.39683847822201285,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P),instruct/P,prompting/P,0.3056370050898576,0.30454807879792245,0.2205106631668324,0.3931974190628933,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P),finetune/P,probe/P,0.07298364388125267,0.07341499099745386,0.037948101603581745,0.10963012393357811,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P),instruct/P,probe/P,0.0720082061989682,0.07295391269846929,0.031709059921709935,0.117108376674441,0.0002,secondary:partial_len_contest,0.0016,True
+partial_len_contest,method pair (P),instruct/P,finetune/P,-0.0009754376822844746,-0.000461078298984552,-0.03169504854680699,0.03291512670653799,0.9642,secondary:partial_len_contest,0.9642,False
+partial_len_contest,method pair (P+S),probe/P+S,prompting/P+S,0.2556096786110858,0.2525792407250945,0.1718441374059983,0.335452852445712,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P+S),finetune/P+S,prompting/P+S,0.2823274111168575,0.2801511831402313,0.20334021292905094,0.35971812590681373,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P+S),instruct/P+S,prompting/P+S,0.32924584884330527,0.3279618535263664,0.25926841670718975,0.4009462780078386,0.0,secondary:partial_len_contest,0.0,True
+partial_len_contest,method pair (P+S),finetune/P+S,probe/P+S,0.026717732505771696,0.027571942415136896,-0.00297257617942232,0.058550180065583386,0.0838,secondary:partial_len_contest,0.1676,False
+partial_len_contest,method pair (P+S),instruct/P+S,probe/P+S,0.07363617023221947,0.07538261280127197,0.03706697073787302,0.11425819950543498,0.0002,secondary:partial_len_contest,0.0016,True
+partial_len_contest,method pair (P+S),instruct/P+S,finetune/P+S,0.04691843772644777,0.04781067038613506,0.01243542389397929,0.0845056469640505,0.0078,secondary:partial_len_contest,0.0312,True
+partial_pslen_contest,solution effect,prompting/P+S,prompting/P,0.05830762585416244,0.059737316558784434,-0.03402551475856831,0.14919746521756397,0.2118,secondary:partial_pslen_contest,0.6354,False
+partial_pslen_contest,solution effect,probe/P+S,probe/P,0.1007661791747983,0.09960291785978848,0.0463097760042505,0.153531966304532,0.0006,secondary:partial_pslen_contest,0.006599999999999999,True
+partial_pslen_contest,solution effect,finetune/P+S,finetune/P,0.06147110167807812,0.061453141588576114,0.010906865911728887,0.1115817812853054,0.0168,secondary:partial_pslen_contest,0.08399999999999999,False
+partial_pslen_contest,solution effect,instruct/P+S,instruct/P,0.10265676040028393,0.10349717316350975,0.05687464924535858,0.149566674870974,0.0,secondary:partial_pslen_contest,0.0,True
+partial_pslen_contest,solution effect,prompting(E)/P+S,prompting(E)/P,0.0876655586274514,0.08797086381391084,0.023835272140806506,0.15304027825850447,0.007,secondary:partial_pslen_contest,0.056,False
+partial_pslen_contest,solution effect,instruct(E)/P+S,instruct(E)/P,0.08754004900367762,0.08863482099870638,0.03941012233670586,0.14217005881714853,0.0008,secondary:partial_pslen_contest,0.008,True
+partial_pslen_contest,method pair (P),probe/P,prompting/P,0.1933014824572451,0.19261786626619454,0.09491463327105068,0.2889295461839264,0.0004,secondary:partial_pslen_contest,0.0048000000000000004,True
+partial_pslen_contest,method pair (P),finetune/P,prompting/P,0.24889599380055344,0.24873210016344227,0.1506461284871641,0.3449537469004862,0.0,secondary:partial_pslen_contest,0.0,True
+partial_pslen_contest,method pair (P),instruct/P,prompting/P,0.25164014593480294,0.2512560826979677,0.15811047952481938,0.3431030154284387,0.0,secondary:partial_pslen_contest,0.0,True
+partial_pslen_contest,method pair (P),finetune/P,probe/P,0.05559451134330834,0.056114233897247755,0.01851853624373855,0.09421477738499896,0.0032,secondary:partial_pslen_contest,0.028800000000000003,True
+partial_pslen_contest,method pair (P),instruct/P,probe/P,0.05833866347755784,0.05863821643177315,0.013389887964435862,0.10430403788620479,0.0114,secondary:partial_pslen_contest,0.07,False
+partial_pslen_contest,method pair (P),instruct/P,finetune/P,0.0027441521342495,0.002523982534525397,-0.036591158049894906,0.04275149984659653,0.9072,secondary:partial_pslen_contest,0.9072,False
+partial_pslen_contest,method pair (P+S),probe/P+S,prompting/P+S,0.23576003577788096,0.23248346756719857,0.14263622850112911,0.3224162121511075,0.0,secondary:partial_pslen_contest,0.0,True
+partial_pslen_contest,method pair (P+S),finetune/P+S,prompting/P+S,0.2520594696244691,0.250447925193234,0.16653619452916663,0.3334904369116443,0.0,secondary:partial_pslen_contest,0.0,True
+partial_pslen_contest,method pair (P+S),instruct/P+S,prompting/P+S,0.29598928048092443,0.295015939302693,0.218777385407933,0.37329311648295666,0.0,secondary:partial_pslen_contest,0.0,True
+partial_pslen_contest,method pair (P+S),finetune/P+S,probe/P+S,0.016299433846588163,0.017964457626035397,-0.02025703526401106,0.05746358561032712,0.3574,secondary:partial_pslen_contest,0.7148,False
+partial_pslen_contest,method pair (P+S),instruct/P+S,probe/P+S,0.06022924470304347,0.06253247173549441,0.015017581224138491,0.11044137836172749,0.01,secondary:partial_pslen_contest,0.07,False
+partial_pslen_contest,method pair (P+S),instruct/P+S,finetune/P+S,0.04392981085645531,0.044568014109459014,-0.002615081049825324,0.09169881733433377,0.0656,secondary:partial_pslen_contest,0.2624,False
